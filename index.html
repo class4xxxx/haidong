@@ -131,7 +131,9 @@ const CFG = {
     SUPABASE_URL: 'https://ehzkgcoyvmdddowcjdkc.' + 'supabase.co',
     SUPABASE_KEY: 'sb_publishable_5I3ajN6NCnAtsqfVK6uiog_' + 'bcu-1ALT',
     AUTHOR_NAMES: ['7891king'],
-    ADMIN_NAMES: ['7891king','骆真权','8045','带土','谭力玮','丁涛','狗蛙'],
+    // 旧版硬编码名单：只作兼容回退，新的管理员一律由站长在后台发放（存 profiles.role）
+    ADMIN_NAMES: ['7891king','骆真权','8045','带土','谭力玮','丁涛','蒋介石老豆'],
+    OWNER: '7891king',
     INVITES: ['HD2026','haidong','HDND'],
     SITE: '海东内网'
 };
@@ -170,7 +172,7 @@ async signOut(){await sb.auth.signOut()},
 async me(){const{data}=await sb.auth.getUser();if(!data||!data.user)return null;const u=data.user;let p={};
  try{const r=await sb.from('profiles').select('*').eq('id',u.id).maybeSingle();if(r&&r.data)p=r.data}catch(e){}
  return{id:u.id,username:p.username||(u.user_metadata&&u.user_metadata.username)||'同学',avatar:p.avatar_url||'',role:p.role||'member',status:p.status||'approved',muted_until:p.muted_until||null,created_at:p.created_at||u.created_at}},
-async listProfiles(){try{const{data}=await sb.from('profiles').select('id,username,avatar_url');return(data||[]).map(p=>({id:p.id,username:p.username,avatar:p.avatar_url||''}))}catch(e){return[]}},
+async listProfiles(){try{const{data}=await sb.from('profiles').select('id,username,avatar_url,role');return(data||[]).map(p=>({id:p.id,username:p.username,avatar:p.avatar_url||'',role:p.role||'member'}))}catch(e){return[]}},
 async saveAvatar(blob){if(!blob){await sb.from('profiles').update({avatar_url:null}).eq('id',S.user.id);return''}
  const path='avatars/'+S.user.id+'_'+Date.now()+'.jpg';const up=await sb.storage.from('media').upload(path,blob,{contentType:'image/jpeg',cacheControl:'31536000'});
  if(up.error)throw new Error('头像上传失败：'+up.error.message);
@@ -192,10 +194,11 @@ async listComments(pid){const{data,error}=await sb.from('comments').select('*').
 async addComment(c){const{error}=await sb.from('comments').insert({post_id:c.post_id,author_id:c.author_id,author_name:c.author_name,body:c.body});if(error)throw new Error(Q(error.message))},
 async deleteComment(id){const{error}=await sb.from('comments').delete().eq('id',id);if(error)throw new Error(Q(error.message))},
 async listUsers(){const{data,error}=await sb.from('profiles').select('*').order('created_at',{ascending:false});if(error)throw new Error(Q(error.message));
- return(data||[]).map(p=>({id:p.id,username:p.username,avatar:p.avatar_url||'',status:p.status||'approved',created_at:p.created_at,muted_until:p.muted_until||null,invite_code:p.invite_code||''}))},
+ return(data||[]).map(p=>({id:p.id,username:p.username,avatar:p.avatar_url||'',status:p.status||'approved',created_at:p.created_at,muted_until:p.muted_until||null,invite_code:p.invite_code||'',role:p.role||'member'}))},
 async countPending(){const r=await sb.from('profiles').select('id',{count:'exact',head:true}).eq('status','pending');return r.count||0},
 async setStatus(id,st){const{error}=await sb.from('profiles').update({status:st}).eq('id',id);if(error)throw new Error(Q(error.message))},
 async setMute(id,until){const{error}=await sb.from('profiles').update({muted_until:until}).eq('id',id);if(error)throw new Error(Q(error.message))},
+async setRole(id,role){const{error}=await sb.from('profiles').update({role}).eq('id',id);if(error)throw new Error(Q(error.message))},
 async listProducts(){const{data,error}=await sb.from('products').select('*').order('created_at',{ascending:false});if(error)throw new Error(Q(error.message));
  return(data||[]).map(p=>({...p,id:String(p.id)}))},
 async createProduct(p){const{error}=await sb.from('products').insert({title:p.title,category:p.category,description:p.description,cover_url:p.cover_url,link_url:p.link_url,script_url:p.script_url,author_id:p.author_id,author_name:p.author_name});if(error)throw new Error(Q(error.message))},
@@ -205,15 +208,25 @@ async upload(file){const ext=(file.name.split('.').pop()||'bin').toLowerCase().s
  const{data}=sb.storage.from('media').getPublicUrl(path);return data.publicUrl}
 };
 
-const S={user:null,page:'feed',tab:'login',posts:[],profiles:{},products:[],users:[],compose:null,prodForm:null,view:null,comments:[],adminQ:'',prodCat:'全部',pending:0};
-const TITLES={'7891king':[{t:'♛ 站长',s:'owner'},{t:'管理员',s:'admin'},{t:'作者',s:'author'},{t:'SSSVIP',s:'svip'}],'骆真权':[{t:'管理员',s:'admin'}],'狗蛙':[{t:'老傻子',s:'admin'}],'8045':[{t:'老乐',s:'admin'}],'带土':[{t:'农村人',s:'admin'}],'丁涛':[{t:'玻璃纤维',s:'admin'}],'谭力玮':[{t:'管理员',s:'admin'}],'xujingfeng00':[{t:'实名制上网第一人',s:'svip'}]};
-const rankOf=n=>!n?1:CFG.AUTHOR_NAMES.indexOf(n)>-1?3:CFG.ADMIN_NAMES.indexOf(n)>-1?2:1;
-const myRank=()=>{if(!S.user)return 0;let r=rankOf(S.user.username);if(S.user.role==='admin')r=Math.max(r,2);if(S.user.role==='author')r=Math.max(r,3);if(S.user.status==='banned'||S.user.status==='deleted')return 0;return r};
+const S={user:null,page:'feed',tab:'login',posts:[],profiles:{},roles:{},products:[],users:[],compose:null,prodForm:null,view:null,comments:[],adminQ:'',prodCat:'全部',pending:0};
+const TITLES={'7891king':[{t:'♛ 站主',s:'owner'},{t:'管理员',s:'admin'},{t:'作者',s:'author'},{t:'SSSVIP',s:'svip'}],'骆真权':[{t:'管理员',s:'admin'}],'8045':[{t:'老乐',s:'admin'}],'带土':[{t:'农村人',s:'admin'}],'丁涛':[{t:'玻璃纤维',s:'admin'}],'谭力玮':[{t:'管理员',s:'admin'}],'xujingfeng00':[{t:'实名制上网第一人',s:'svip'}]};
+const roleOf=n=>(S.roles&&S.roles[n])||'';
+// 权限：profiles.role（后台发放）优先，其次旧版硬编码名单；role='user' 表示已被站长撤权
+const rankOf=(n,role)=>{if(!n)return 1;const r=role||roleOf(n);
+ if(r==='user')return 1;if(r==='owner'||r==='author')return 3;if(r==='admin')return 2;
+ if(CFG.AUTHOR_NAMES.indexOf(n)>-1)return 3;if(CFG.ADMIN_NAMES.indexOf(n)>-1)return 2;return 1};
+const myRank=()=>{if(!S.user)return 0;if(S.user.status==='banned'||S.user.status==='deleted')return 0;return rankOf(S.user.username,S.user.role)};
 const isAdmin=()=>myRank()>=2;
+const isOwner=()=>!!S.user&&(S.user.role==='owner'||S.user.username===CFG.OWNER);
 const isMuted=()=>!!(S.user&&S.user.muted_until&&new Date(S.user.muted_until)>new Date());
 const avatarOf=id=>(S.profiles[id]&&S.profiles[id].avatar)||'';
 function avaHTML(n,u,c){const h=hue(n);return u?'<div class="ava '+(c||'')+'" style="--h:'+h+'"><img src="'+esc(u)+'"></div>':'<div class="ava '+(c||'')+'" style="--h:'+h+'">'+esc(String(n||'?').slice(0,1))+'</div>'}
-function badgesHTML(n,lim){let l=TITLES[n];if(!l)l=CFG.ADMIN_NAMES.indexOf(n)>-1?[{t:'管理员',s:'admin'}]:[];const u=lim?l.slice(0,lim):l;return u.map(b=>'<i class="bd bd-'+b.s+'">'+esc(b.t)+'</i>').join('')}
+function badgesHTML(n,lim){const r=roleOf(n);let l=TITLES[n]?TITLES[n].slice():[];
+ if(r==='user')l=l.filter(b=>b.s!=='admin');
+ else if(r==='owner'){if(!l.length)l=[{t:'♛ 站主',s:'owner'}]}
+ else if(r==='admin'){if(!l.length)l=[{t:'管理员',s:'admin'}]}
+ if(!l.length&&(!r||r==='member')&&CFG.ADMIN_NAMES.indexOf(n)>-1)l=[{t:'管理员',s:'admin'}];
+ const u=lim?l.slice(0,lim):l;return u.map(b=>'<i class="bd bd-'+b.s+'">'+esc(b.t)+'</i>').join('')}
 
 function authHTML(){const lo=S.tab==='login';
 return `<div class="auth"><div class="auth-card glass">
@@ -271,7 +284,7 @@ return `<div class="row" style="margin:4px 0 10px"><div style="font-size:16px;fo
 <div class="chips">${cats.map(c=>`<button class="cchip ${S.prodCat===c?'on':''}" data-act="pcat" data-id="${c}">${c}</button>`).join('')}</div>
 ${list.length?`<div class="grid">${list.map(prodCard).join('')}</div>`:'<div class="empty glass" style="border-radius:18px">这个分区还没有产品</div>'}`}
 
-function userRow(u){const r=rankOf(u.username),st=u.status||'approved',mu=!!(u.muted_until&&new Date(u.muted_until)>new Date()),can=myRank()>r&&u.id!==S.user.id;
+function userRow(u){const r=rankOf(u.username,u.role),st=u.status||'approved',mu=!!(u.muted_until&&new Date(u.muted_until)>new Date()),can=myRank()>r&&u.id!==S.user.id;
 const lb=st==='approved'?'已通过':st==='pending'?'待审核':st==='banned'?'已封禁':st==='deleted'?'已注销':'已拒绝';
 let acts=`<span style="font-size:11px;color:var(--dim)">${u.id===S.user.id?'这是你自己':'权限不足'}</span>`;
 if(can){const b=[];
@@ -281,10 +294,11 @@ if(st==='approved')b.push(`<button class="btn mini danger" data-act="uban" data-
 if(st==='approved')b.push(mu?`<button class="btn mini" data-act="uunmute" data-id="${u.id}">解除禁言</button>`:`<button class="btn mini" data-act="umute" data-id="${u.id}">禁言 7 天</button>`);
 if(st==='deleted')b.push(`<button class="btn mini primary" data-act="uok" data-id="${u.id}">恢复账号</button>`);
 else b.push(`<button class="btn mini danger" data-act="udel" data-id="${u.id}">删除账号</button>`);
+if(isOwner()&&u.role!=='owner'&&st!=='deleted')b.push(u.role==='admin'?`<button class="btn mini danger" data-act="uunadmin" data-id="${u.id}">取消管理员</button>`:`<button class="btn mini primary" data-act="uadmin" data-id="${u.id}">设为管理员</button>`);
 acts=b.join('')}
 const inv=u.invite_code?`<b style="color:var(--txt)">${esc(u.invite_code)}</b>${CFG.INVITES.indexOf(u.invite_code)>-1?' <span style="color:#0f8a4d;font-weight:800">✓ 有效</span>':' <span style="color:#b57400;font-weight:800">⚠ 未登记</span>'}`:'<span style="color:#b57400;font-weight:800">未填写</span>';
 return `<div class="urow" style="${st==='deleted'?'opacity:.5':''}">${avaHTML(u.username,u.avatar,'sm')}
-<div class="uinfo"><b>${esc(u.username)}${r===3?'<span class="ustat s-author">作者</span>':''}<span class="ustat s-${st}">${lb}</span>${mu?'<span class="ustat s-pending">禁言中</span>':''}</b>
+<div class="uinfo"><b>${esc(u.username)}${u.role==='owner'?'<i class="bd bd-owner" style="margin-left:5px;vertical-align:middle">站主</i>':u.role==='admin'?'<i class="bd bd-admin" style="margin-left:5px;vertical-align:middle">管理员</i>':r===3?'<span class="ustat s-author">作者</span>':''}<span class="ustat s-${st}">${lb}</span>${mu?'<span class="ustat s-pending">禁言中</span>':''}</b>
 <div>注册：${fmt(u.created_at)}</div><div>邀请码：${inv}</div><div class="uacts">${acts}</div></div></div>`}
 
 function userListHTML(){const q=S.adminQ.trim().toLowerCase();const l=S.users.filter(u=>!q||String(u.username||'').toLowerCase().indexOf(q)>-1);
@@ -302,7 +316,7 @@ return `<div class="glass" style="border-radius:20px;padding:18px;text-align:cen
 <div style="margin-top:7px">${badgesHTML(u.username)||'<span style="color:var(--dim);font-size:12px">暂无头衔</span>'}</div>
 <div style="font-size:11.5px;color:var(--dim);margin-top:9px">注册于 ${fmt(u.created_at)}${isMuted()?' · 已被禁言':''}</div></div>
 <div class="glass" style="border-radius:18px;padding:14px">
-<div class="field"><label>身份</label><input value="${r===3?'作者（最高权限）':r===2?'管理员':'成员'}" disabled></div>
+<div class="field"><label>身份</label><input value="${(u.role==='owner'||u.username===CFG.OWNER)?'站长（最高权限）':r===3?'作者':r===2?'管理员':'成员'}" disabled></div>
 <div class="field"><label>账号状态</label><input value="${u.status==='approved'?'已通过审核':u.status}" disabled></div>
 <button class="btn danger" style="width:100%" data-act="logout">退出登录</button></div>`}
 
@@ -361,7 +375,7 @@ else if(d)d.remove()})}
 async function refreshPending(){if(!S.user||myRank()<2){S.pending=0;paintDot();return}try{S.pending=await api.countPending()}catch(e){}paintDot()}
 
 async function loadPosts(){try{S.posts=await api.listPosts()}catch(e){toast(e.message);S.posts=[]}
-try{const l=await api.listProfiles();S.profiles={};l.forEach(p=>S.profiles[p.id]=p)}catch(e){}}
+try{const l=await api.listProfiles();S.profiles={};S.roles=S.roles||{};l.forEach(p=>{S.profiles[p.id]=p;if(p.username)S.roles[p.username]=p.role||'member'})}catch(e){}}
 async function loadProducts(){try{S.products=await api.listProducts()}catch(e){S.products=[]}}
 async function openPost(id){S.view=id;renderModal();try{S.comments=await api.listComments(id)}catch(e){S.comments=[]}renderModal()}
 
@@ -371,8 +385,8 @@ const act=t.dataset.act,id=t.dataset.id;
 if(t.classList.contains('mask')&&ev.target.closest('[data-stop]'))return;
 if(act==='tab'){S.tab=id;render();return}
 if(act==='logout'){await api.signOut();S.user=null;S.posts=[];S.products=[];S.users=[];S.profiles={};S.view=null;S.compose=null;S.prodForm=null;S.page='feed';render();return}
-if(act==='refresh'){try{const m=await api.me();if(m){S.user=m;if(m.status==='approved'){await loadPosts();await loadProducts();if(myRank()>=2)S.pending=await api.countPending()}}render();toast('已刷新')}catch(e){toast(e.message)}return}
-if(act==='go'){S.page=id;if(id==='admin'&&myRank()>=2){try{S.users=await api.listUsers();S.pending=S.users.filter(u=>(u.status||'approved')==='pending').length}catch(e){toast(e.message)}}render();window.scrollTo(0,0);return}
+if(act==='refresh'){try{const m=await api.me();if(m){S.user=m;S.roles[m.username]=m.role||'member';if(m.status==='approved'){await loadPosts();await loadProducts();if(myRank()>=2)S.pending=await api.countPending()}}render();toast('已刷新')}catch(e){toast(e.message)}return}
+if(act==='go'){S.page=id;if(id==='admin'&&myRank()>=2){try{S.users=await api.listUsers();S.users.forEach(u=>{if(u.username)S.roles[u.username]=u.role||'member'});S.pending=S.users.filter(u=>(u.status||'approved')==='pending').length}catch(e){toast(e.message)}}render();window.scrollTo(0,0);return}
 if(act==='compose'){if(isMuted())return toast('正在禁言中，不能发帖');S.compose={id:null};renderModal();return}
 if(act==='edit'){S.compose={id};renderModal();return}
 if(act==='close-modal'){S.compose=null;S.view=null;S.prodForm=null;renderModal();return}
@@ -388,9 +402,21 @@ try{await api.updatePost(id,{pinned:!p.pinned});await loadPosts();render()}catch
 if(act==='del'){if(!confirm('确定删除这条内容吗？'))return;
 try{await api.deletePost(id);S.view=null;await loadPosts();render();toast('已删除')}catch(e){toast('删除失败：'+e.message)}return}
 if(act==='del-cmt'){try{await api.deleteComment(id);S.comments=await api.listComments(S.view);await loadPosts();renderModal()}catch(e){toast('删除失败')}return}
+if(act==='uadmin'||act==='uunadmin'){
+ if(!isOwner())return toast('只有站长能发放管理员');
+ const u=S.users.find(x=>x.id===id);if(!u||u.id===S.user.id)return;
+ try{
+  await api.setRole(id,act==='uadmin'?'admin':'user');
+  S.roles[u.username]=act==='uadmin'?'admin':'user';
+  S.users=await api.listUsers();S.users.forEach(z=>{if(z.username)S.roles[z.username]=z.role||'member'});
+  S.pending=S.users.filter(z=>(z.status||'approved')==='pending').length;
+  const bx=$('#ulist');if(bx)bx.innerHTML=userListHTML();paintDot();
+  toast(act==='uadmin'?'已设为管理员，刷新后生效':'已取消管理员')
+ }catch(e){toast(e.message)}
+ return}
 if(['uok','uno','uban','umute','uunmute','udel'].indexOf(act)>-1){
  const u=S.users.find(x=>x.id===id);if(!u)return;
- if(myRank()<=rankOf(u.username))return toast('权限不足：管不了同级或更高等级的人');
+ if(myRank()<=rankOf(u.username,u.role))return toast('权限不足：管不了同级或更高等级的人');
  try{
   if(act==='uok')await api.setStatus(id,'approved');
   if(act==='uno')await api.setStatus(id,'rejected');
@@ -429,6 +455,7 @@ if(k==='login'||k==='register'){
  busy();
  try{if(k==='register')await api.signUp(u,p,inv);else await api.signIn(u,p);
   S.user=await api.me();if(!S.user)throw new Error('登录状态异常');
+  S.roles[S.user.username]=S.user.role||'member';
   if(S.user.status==='approved'){await loadPosts();await loadProducts();if(myRank()>=2)S.pending=await api.countPending()}
   S.page='feed';render()}catch(e){toast(e.message)}
  done();return}
@@ -472,7 +499,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(S.compose||S.view|
 (async function boot(){
  render();
  try{const m=await api.me();
-  if(m){S.user=m;
+  if(m){S.user=m;S.roles[m.username]=m.role||'member';
+   if(m.username===CFG.OWNER&&m.role!=='owner'){try{await api.setRole(m.id,'owner');m.role='owner';S.roles[m.username]='owner'}catch(e){}}
    if(m.status==='approved'){await loadPosts();await loadProducts();if(myRank()>=2)S.pending=await api.countPending()}}
  }catch(e){}
  render();
