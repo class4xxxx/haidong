@@ -190,25 +190,37 @@ const Q=m=>/row-level security/i.test(m)?'数据库权限没配好：重跑 SQL 
 const emailOf=u=>{let h=5381;for(const ch of u)h=((h*33)^ch.codePointAt(0))|0;return'u'+Math.abs(h).toString(36)+'@class.local'};
 
 const api={
-/** 注册：auth 建了号但资料没建成就立刻登出，避免半截账号被当成已审核 */
+/** 注册：先查名字有没有被占，再用 hd_claim_profile 一次成型（名字+邀请码+状态+实名） */
 async signUp(u,p,invite,realName){
- const code=(invite||'').trim();
+ const code=(invite||'').trim(),rn=(realName||'').trim();
+ const chk=await sb.from('profiles').select('id').ilike('username',u).limit(1);
+ if(chk.data&&chk.data.length)throw new Error('这个用户名已经被用啦');
  const {data,error}=await sb.auth.signUp({email:emailOf(u),password:p,options:{data:{username:u}}});
  if(error)throw new Error(/already|registered|exists/i.test(error.message)?'这个用户名已经被用啦':Q(error.message));
  if(!data.session)throw new Error('还需邮箱验证：去 Supabase 关掉 Confirm email');
  try{
-   const r=await sb.from('profiles').upsert({id:data.user.id,username:u,login_name:u,invite_code:code,created_at:new Date().toISOString()},{onConflict:'id'});
-   if(r.error)throw new Error(Q(r.error.message));
-   const rn=(realName||'').trim();
-   if(rn){
-     const r2=await sb.from('profiles_private').upsert({id:data.user.id,real_name:rn},{onConflict:'id'});
-     if(r2.error)throw new Error(Q(r2.error.message));
+   const r=await sb.rpc('hd_claim_profile',{p_username:u,p_invite:code,p_real_name:rn});
+   if(r.error){
+     const missing=/could not find the function|PGRST202|schema cache/i.test((r.error.message||'')+r.error.code);
+     if(!missing)throw new Error(Q(r.error.message));
+     // 老库还没跑补丁3：退回旧写法
+     const r1=await sb.from('profiles').upsert({id:data.user.id,username:u,login_name:u,invite_code:code},{onConflict:'id'});
+     if(r1.error)throw new Error(Q(r1.error.message));
+     if(rn){
+       const r2=await sb.from('profiles_private').upsert({id:data.user.id,real_name:rn},{onConflict:'id'});
+       if(r2.error)throw new Error(Q(r2.error.message));
+     }
    }
  }catch(e){
    try{await sb.auth.signOut()}catch(_){}
    throw e;
  }
  return data.user},
+
+async saveRealName(name){
+ if(!S.user)throw new Error('请先登录');
+ const r=await sb.from('profiles_private').upsert({id:S.user.id,real_name:name},{onConflict:'id'});
+ if(r.error)throw new Error(Q(r.error.message))},
 async signIn(u,p){
  const box=emailOf(u).split('@')[0];const list=[box];let err=null;
  try{const r=await sb.from('profiles').select('login_name').eq('username',u).limit(1);
@@ -333,6 +345,7 @@ function unreadOf(peerId){if(!S.user)return 0;return S.msgs.filter(m=>m.sender_i
 function unreadTotal(){if(!S.user)return 0;return S.msgs.filter(m=>m.receiver_id===S.user.id&&!m.read_at).length}
 
 function navHTML(){const p=S.page,u=unreadTotal();
+if(p==='chat'&&S.chat)return '';
 return `<nav class="tabbar glass">
 <button class="tnav ${p==='feed'?'on':''}" data-act="go" data-id="feed"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.6V20h13V9.6"/></svg>首页</button>
 <button class="tnav ${p==='products'?'on':''}" data-act="go" data-id="products"><svg viewBox="0 0 24 24"><path d="M4 7.5h16V20H4z"/><path d="M9 7.5V4.5h6v3"/></svg>产品</button>
@@ -491,11 +504,13 @@ ${(myRank()>=2||p.author_id===S.user.id)?`<button class="btn danger" style="widt
 </div></div>`}
 
 function miniHTML(){const k=S.mini&&S.mini.kind;if(!k)return'';
-const isRename=k==='rename';
-return `<div class="mask" data-act="close-modal"><div class="sheet glass" data-stop="1" style="max-width:420px"><h2>${isRename?'修改用户名':'个人简介'}</h2>
+const isRename=k==='rename',isReal=k==='real';
+const title=isRename?'修改用户名':isReal?'实名信息':'个人简介';
+return `<div class="mask" data-act="close-modal"><div class="sheet glass" data-stop="1" style="max-width:420px"><h2>${title}</h2>
 ${isRename?'<div class="hint" style="text-align:left;margin:0 0 10px">改完之后，你以前发的帖子、评论里的名字会一起改掉。登录还是用新名字。</div>':''}
+${isReal?'<div class="hint" style="text-align:left;margin:0 0 10px">只有管理员和作者能看到，用于审核。老账号以前没存上，在这里补填一次即可。</div>':''}
 <form data-form="mini" data-kind="${k}">
-<div class="field"><input name="value" maxlength="${isRename?16:80}" value="${esc(S.mini.value||'')}" placeholder="${isRename?'2~16 个字':'一句话介绍自己'}"></div>
+<div class="field"><input name="value" maxlength="${isRename?16:isReal?20:80}" value="${esc(S.mini.value||'')}" placeholder="${isRename?'2~16 个字':isReal?'请如实填写，若发现假冒他人将进行封禁处理':'一句话介绍自己'}"></div>
 <div class="row"><button class="btn primary" type="submit" style="flex:1">保存</button><button class="btn" type="button" data-act="close-modal">取消</button></div>
 </form></div></div>`}
 
@@ -515,7 +530,8 @@ if(S.page==='admin'&&myRank()<2)S.page='me';
 const changed=(S._lastPage!==S.page);
 S._lastPage=S.page;
 const body=S.page==='products'?productsHTML():S.page==='chat'?chatHTML():S.page==='admin'?adminHTML():S.page==='user'?userPageHTML():S.page==='me'?meHTML():feedHTML();
-a.innerHTML=headerHTML()+`<main class="wrap2">${isMuted()?'<div class="notice">你正在被禁言，暂时不能发帖和评论。</div>':''}${body}</main>`+navHTML();
+const hideNav=(S.page==='chat'&&!!S.chat);
+a.innerHTML=headerHTML()+`<main class="wrap2" style="${hideNav?'padding-bottom:22px':''}">${isMuted()?'<div class="notice">你正在被禁言，暂时不能发帖和评论。</div>':''}${body}</main>`+navHTML();
 renderModal();
 if(changed)window.scrollTo(0,0);
 const box=$('#msgs');if(box)box.scrollTop=box.scrollHeight}
@@ -566,7 +582,7 @@ if(act==='chatOpen'){const pu=(S.people||[]).find(x=>x.id===id);S.chatName=pu?pu
 if(act==='chatBack'){S.chat=null;render();return}
 if(act==='miniRename'){S.mini={kind:'rename',value:S.user.username};renderModal();return}
 if(act==='miniBio'){S.mini={kind:'bio',value:S.user.bio||''};renderModal();return}
-if(act==='realInfo'){toast('实名信息注册后不能自己改，找管理员');return}
+if(act==='realInfo'){S.mini={kind:'real',value:S.user.real_name||''};renderModal();return}
 if(act==='uroleon'||act==='uroleoff'){if(!isOwner())return toast('只有站长能发放管理员');
  try{await api.setRole(id,act==='uroleon'?'admin':'user');S.users=await api.listUsers();const bx=$('#ulist');if(bx)bx.innerHTML=userListHTML();toast(act==='uroleon'?'已设为管理员':'已取消管理员')}catch(e){toast(e.message)}return}
 if(['uok','uno','uban','umute','uunmute','udel'].indexOf(act)>-1){
@@ -620,6 +636,7 @@ if(k==='msg'){const b=f.body.value.trim();if(!b)return;busy();
  done();return}
 if(k==='mini'){const v=f.value.value.trim();busy();
  try{if(f.dataset.kind==='rename'){if(v.length<2||v.length>16){done();return toast('用户名 2~16 个字')}await api.rename(v);S.user=await api.me();toast('用户名已改成「'+v+'」')}
+  else if(f.dataset.kind==='real'){if(v.length<2){done();return toast('真实姓名请如实填写')}await api.saveRealName(v);S.user.real_name=v;toast('实名信息已保存')}
   else{await api.setBio(v);S.user.bio=v;toast('简介已保存')}
   S.mini=null;await loadPosts();render()}catch(e){toast(e.message)}
  done();return}
