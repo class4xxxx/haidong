@@ -65,6 +65,15 @@ input:disabled{opacity:.65;background:#eef1f4}
 .ptext{margin:0;font-size:14.5px;line-height:1.7;color:#22303c;word-break:break-word}
 .pmedia{margin-top:10px;border-radius:14px;overflow:hidden;border:1px solid var(--line);line-height:0;background:#f1f4f7}
 .pmedia img,.pmedia video{width:100%;display:block;max-height:520px;object-fit:cover}
+.nine{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:10px}
+.nine .nc{aspect-ratio:1;border-radius:8px;overflow:hidden;background:#f1f4f7;border:1px solid var(--line)}
+.nine .nc img{width:100%;height:100%;object-fit:cover;display:block}
+.anon{display:inline-block;font-size:9.5px;font-weight:900;color:#5f7386;background:#eff2f6;border-radius:6px;padding:1px 6px;margin-left:4px;vertical-align:middle}
+.anon.mine{color:#9a6100;background:#fff4e0}
+.searchbar{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.82);border:1px solid var(--line);border-radius:999px;padding:8px 14px;margin:2px 0 9px}
+.searchbar span{color:var(--dim);font-size:15px;line-height:1}
+.searchbar input{border:none;background:transparent;padding:0;font-size:14px;border-radius:0}
+.searchbar input:focus{box-shadow:none;border:none;background:transparent}
 .pacts{display:flex;align-items:center;gap:2px;margin-top:8px;margin-left:-8px}
 .act{display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:999px;font-size:12.5px;font-weight:700;color:var(--dim);background:none;border:none;cursor:pointer;font-family:inherit;transition:.22s}
 .act.on{color:var(--pink)}
@@ -256,11 +265,11 @@ async saveAvatar(blob){if(!blob){await sb.from('profiles').update({avatar_url:nu
  if(r.error)throw new Error(Q(r.error.message));return data.publicUrl},
 async rename(name){const{error}=await sb.from('profiles').update({username:name}).eq('id',S.user.id);if(error)throw new Error(Q(error.message))},
 async setBio(text){const{error}=await sb.from('profiles').update({bio:text}).eq('id',S.user.id);if(error)throw new Error(Q(error.message))},
-async listPosts(){const{data,error}=await sb.from('posts').select('id,author_id,author_name,title,body,media_type,media_url,created_at,pinned,internal,likes(user_id),comments(count)').order('pinned',{ascending:false}).order('created_at',{ascending:false}).limit(200);
+async listPosts(){const{data,error}=await sb.from('posts').select('id,author_id,author_name,title,body,media_type,media_url,media_urls,anonymous,created_at,pinned,internal,likes(user_id),comments(count)').order('pinned',{ascending:false}).order('created_at',{ascending:false}).limit(200);
  if(error)throw new Error(Q(error.message));
- return(data||[]).map(p=>({...p,id:String(p.id),internal:!!p.internal,likes:(p.likes||[]).map(l=>l.user_id),comment_count:p.comments&&p.comments[0]?p.comments[0].count:0}))},
-async createPost(p){const{error}=await sb.from('posts').insert({author_id:p.author_id,author_name:p.author_name,title:p.title,body:p.body,media_type:p.media_type,media_url:p.media_url,pinned:!!p.pinned,internal:!!p.internal});if(error)throw new Error(Q(error.message))},
-async updatePost(id,patch){const b={};if('title'in patch)b.title=patch.title;if('body'in patch)b.body=patch.body;if(patch.media_url){b.media_url=patch.media_url;b.media_type=patch.media_type}if('pinned'in patch)b.pinned=!!patch.pinned;if('internal'in patch)b.internal=!!patch.internal;if(!Object.keys(b).length)return;
+ return(data||[]).map(p=>({...p,id:String(p.id),internal:!!p.internal,anonymous:!!p.anonymous,media_urls:p.media_urls||[],likes:(p.likes||[]).map(l=>l.user_id),comment_count:p.comments&&p.comments[0]?p.comments[0].count:0}))},
+async createPost(p){const{error}=await sb.from('posts').insert({author_id:p.author_id,author_name:p.author_name,title:p.title,body:p.body,media_type:p.media_type,media_url:p.media_url,media_urls:(p.media_urls&&p.media_urls.length)?p.media_urls:null,anonymous:!!p.anonymous,pinned:!!p.pinned,internal:!!p.internal});if(error)throw new Error(Q(error.message))},
+async updatePost(id,patch){const b={};if('title'in patch)b.title=patch.title;if('body'in patch)b.body=patch.body;if(patch.media_url){b.media_url=patch.media_url;b.media_type=patch.media_type}if(patch.media_urls&&patch.media_urls.length)b.media_urls=patch.media_urls;if('anonymous'in patch)b.anonymous=!!patch.anonymous;if('pinned'in patch)b.pinned=!!patch.pinned;if('internal'in patch)b.internal=!!patch.internal;if(!Object.keys(b).length)return;
  const{error}=await sb.from('posts').update(b).eq('id',id);if(error)throw new Error(Q(error.message))},
 async deletePost(id){const{error}=await sb.from('posts').delete().eq('id',id);if(error)throw new Error(Q(error.message))},
 async toggleLike(pid,u){const{data}=await sb.from('likes').select('post_id').eq('post_id',pid).eq('user_id',u);
@@ -268,7 +277,7 @@ async toggleLike(pid,u){const{data}=await sb.from('likes').select('post_id').eq(
  else{const r=await sb.from('likes').insert({post_id:pid,user_id:u});if(r.error)throw new Error(r.error.message)}},
 async listComments(pid){const{data,error}=await sb.from('comments').select('*').eq('post_id',pid).order('created_at');if(error)throw new Error(Q(error.message));
  return(data||[]).map(c=>({...c,id:String(c.id),post_id:String(c.post_id)}))},
-async addComment(c){const{error}=await sb.from('comments').insert({post_id:c.post_id,author_id:c.author_id,author_name:c.author_name,body:c.body});if(error)throw new Error(Q(error.message))},
+async addComment(c){const{error}=await sb.from('comments').insert({post_id:c.post_id,author_id:c.author_id,author_name:c.author_name,body:c.body,anonymous:!!c.anonymous});if(error)throw new Error(Q(error.message))},
 async deleteComment(id){const{error}=await sb.from('comments').delete().eq('id',id);if(error)throw new Error(Q(error.message))},
 async listUsers(){const{data,error}=await sb.from('profiles').select('*').order('created_at',{ascending:false});if(error)throw new Error(Q(error.message));
  return(data||[]).map(p=>({id:p.id,username:p.username,avatar:p.avatar_url||'',role:p.role||'member',bio:p.bio||'',status:p.status||'approved',created_at:p.created_at,muted_until:p.muted_until||null,invite_code:p.invite_code||''}))},
@@ -289,7 +298,7 @@ async sendMessage(to,body){const{error}=await sb.from('messages').insert({sender
 async markRead(peer){try{await sb.from('messages').update({read_at:new Date().toISOString()}).eq('receiver_id',S.user.id).eq('sender_id',peer).is('read_at',null)}catch(e){}}
 };
 
-const S={user:null,page:'feed',tab:'login',posts:[],profiles:{},people:[],realNames:{},products:[],users:[],msgs:[],chat:null,userPage:null,compose:null,prodForm:null,prodView:null,view:null,comments:[],adminQ:'',prodCat:'全部',pending:0,mini:null};
+const S={user:null,page:'feed',tab:'login',posts:[],profiles:{},people:[],realNames:{},products:[],users:[],msgs:[],chat:null,userPage:null,compose:null,prodForm:null,prodView:null,view:null,comments:[],adminQ:'',prodCat:'全部',pending:0,mini:null,feedQ:'',feedFilter:'全部'};
 const TITLES={'7891king':[{t:'♛ 站主',s:'owner'},{t:'管理员',s:'admin'},{t:'作者',s:'author'},{t:'SSSVIP',s:'svip'}],'骆真权':[{t:'管理员',s:'admin'}],'8045':[{t:'老乐',s:'admin'}],'带土':[{t:'农村人',s:'admin'}],'丁涛':[{t:'玻璃纤维',s:'admin'}],'谭力玮':[{t:'管理员',s:'admin'}],'xujingfeng00':[{t:'实名制上网第一人',s:'svip'}]};
 
 function roleOf(name){if(!name)return'member';const p=(S.people||[]).find(x=>x.username===name);if(p&&p.role)return p.role;return'member'}
@@ -357,18 +366,44 @@ return `<nav class="tabbar glass">
 <!-- ===== 第 2 段结束 ===== -->
 <!-- ===== 第 3 段开始 ===== -->
 <script>
+function mediaHTML(p){
+ const imgs=(p.media_urls&&p.media_urls.length)?p.media_urls:(p.media_url?[p.media_url]:[]);
+ if(p.media_type==='video'&&p.media_url)return `<div class="pmedia"><video src="${esc(p.media_url)}" controls playsinline></video></div>`;
+ if(!imgs.length)return'';
+ if(imgs.length===1)return `<div class="pmedia"><img src="${esc(imgs[0])}" loading="lazy"></div>`;
+ return `<div class="nine">${imgs.slice(0,9).map(u=>`<div class="nc"><img src="${esc(u)}" loading="lazy"></div>`).join('')}</div>`}
+
+/** 匿名帖：别人只看到「匿名同学」，头像和名字都点不进主页 */
+function hideAuthorOf(p){return !!p.anonymous&&p.author_id!==S.user.id}
+function authorHTML(p,cls,act){
+ const hide=hideAuthorOf(p),name=hide?'匿名同学':p.author_name;
+ return avaHTML(name,hide?'':avatarOf(p.author_id),cls||'',hide?'':(act||''),p.author_id)}
+
 function postHTML(p,i){const liked=(p.likes||[]).indexOf(S.user.id)>-1,can=myRank()>=2||p.author_id===S.user.id;
 const lock=p.internal?'<i class="bd bd-lock">仅内部</i>':'';
-let m='';if(p.media_url)m=p.media_type==='video'?`<div class="pmedia"><video src="${esc(p.media_url)}" controls playsinline></video></div>`:`<div class="pmedia"><img src="${esc(p.media_url)}" loading="lazy"></div>`;
-return `<article class="post" style="animation-delay:${Math.min(i*.04,.3)}s">${avaHTML(p.author_name,avatarOf(p.author_id),'','open',p.author_id)}
-<div class="pc"><div class="prow"><b data-act="openUser" data-id="${esc(p.author_id)}" style="cursor:pointer">${esc(p.author_name)}${badgesHTML(p.author_name)}${lock}</b><time>· ${ago(p.created_at)}</time>${p.pinned?'<span class="bd bd-owner" style="margin-left:auto">置顶</span>':''}</div>
-${p.title?`<div class="ptitle">${nl(p.title)}</div>`:''}${p.body?`<div class="ptext">${nl(p.body)}</div>`:''}${m}
+const hide=hideAuthorOf(p),shown=hide?'匿名同学':p.author_name;
+const anon=p.anonymous?`<i class="anon ${hide?'':'mine'}">${hide?'匿名':'我匿名的'}</i>`:'';
+return `<article class="post" style="animation-delay:${Math.min(i*.04,.3)}s">${authorHTML(p,'','open')}
+<div class="pc"><div class="prow"><b ${hide?'':'data-act="openUser" data-id="'+esc(p.author_id)+'"'} style="cursor:${hide?'default':'pointer'}">${esc(shown)}${anon}${hide?'':badgesHTML(p.author_name)}${lock}</b><time>· ${ago(p.created_at)}</time>${p.pinned?'<span class="bd bd-owner" style="margin-left:auto">置顶</span>':''}</div>
+${p.title?`<div class="ptitle">${nl(p.title)}</div>`:''}${p.body?`<div class="ptext">${nl(p.body)}</div>`:''}${mediaHTML(p)}
 <div class="pacts"><button class="act ${liked?'on':''}" data-act="like" data-id="${p.id}"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-9.2A4.1 4.1 0 0 1 12 7a4.1 4.1 0 0 1 7 3.8C19 15.6 12 20 12 20z"/></svg>${p.likes.length||''}</button>
 <button class="act" data-act="open" data-id="${p.id}"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-8 8H8l-4 3v-6.6A8 8 0 0 1 13 4a8 8 0 0 1 8 8z"/></svg>${p.comment_count||''}</button>
 <div class="spacer"></div>${isAdmin()?`<button class="act" data-act="pin" data-id="${p.id}">${p.pinned?'取消置顶':'置顶'}</button>`:''}${can?`<button class="act" data-act="edit" data-id="${p.id}">编辑</button><button class="act" data-act="del" data-id="${p.id}">删除</button>`:''}</div></div></article>`}
 
 function visiblePosts(){const r=myRank();return S.posts.filter(p=>r>=2||!p.internal)}
-const feedHTML=()=>{const list=visiblePosts();return list.length?list.map(postHTML).join(''):'<div class="empty glass" style="border-radius:18px">还没有内容，点中间的 ＋ 发第一条</div>'};
+function feedList(){const q=(S.feedQ||'').trim().toLowerCase(),f=S.feedFilter||'全部';
+ return visiblePosts().filter(p=>{
+  const imgs=(p.media_urls&&p.media_urls.length)?p.media_urls:(p.media_url?[p.media_url]:[]);
+  const pass=f==='图片'?(p.media_type!=='video'&&imgs.length>0):f==='视频'?p.media_type==='video':f==='我的'?p.author_id===S.user.id:true;
+  const hit=!q||[p.title,p.body,p.author_name].some(x=>String(x||'').toLowerCase().indexOf(q)>-1);
+  return pass&&hit})}
+const feedListHTML=()=>{const list=feedList();
+ return list.length?list.map(postHTML).join(''):`<div class="empty glass" style="border-radius:18px">${(S.feedQ||'').trim()||(S.feedFilter&&S.feedFilter!=='全部')?'没搜到，换个词或点「全部」看看':'还没有内容，点中间的 ＋ 发第一条'}</div>`};
+const feedHTML=()=>{
+ const filters=['全部','图片','视频','我的'];
+ return `<div class="searchbar"><span>🔍</span><input data-role="feedq" placeholder="搜索标题、正文或作者" value="${esc(S.feedQ||'')}" maxlength="40"></div>
+ <div class="chips">${filters.map(f=>`<button class="cchip ${(S.feedFilter||'全部')===f?'on':''}" data-act="ffilter" data-id="${f}">${f}</button>`).join('')}</div>
+ <div id="feedlist">${feedListHTML()}</div>`};
 
 const prodCard=p=>`<div class="pcard" data-act="openProdD" data-id="${p.id}"><div class="pcover" style="background-image:url('${esc(p.cover_url||'')}')"><b>${esc(p.category||'资源')}</b>${p.file_url?'<i>附件</i>':''}</div><div class="pbody"><b>${esc(p.title)}</b><span>${esc(p.author_name||'')} · ${ago(p.created_at)}</span>${(p.author_id===S.user.id||myRank()>=2)?`<button class="act" style="margin-left:-8px;font-size:11.5px" data-act="prodDel" data-id="${p.id}">删除</button>`:''}</div></div>`;
 
@@ -405,7 +440,7 @@ function adminHTML(){return `<div class="row" style="margin:4px 0 10px"><div sty
 <input data-role="adminq" placeholder="搜索用户名 / 实名…" value="${esc(S.adminQ)}" style="margin-bottom:12px">
 <div id="ulist">${userListHTML()}</div>`}
 
-function profileBody(u,isMe){const ps=visiblePosts().filter(p=>p.author_id===u.id);
+function profileBody(u,isMe){const ps=visiblePosts().filter(p=>p.author_id===u.id&&(!p.anonymous||isMe));
  const likes=ps.reduce((n,p)=>n+(p.likes?p.likes.length:0),0);
  const real=isMe?(S.user.real_name||''):realNameOf(u.id);
  const rk=rankOf(u.username,u.role);
@@ -453,29 +488,34 @@ function chatHTML(){
  const list=peers.length?peers.map(c=>`<div class="crow" data-act="chatOpen" data-id="${c.id}">${avaHTML(c.name,c.avatar,'')}<div class="cb"><b>${esc(c.name)}</b><span>${nl(c.last.body).slice(0,40)}</span></div><div style="text-align:right"><time>${ago(c.last.created_at)}</time>${c.unread>0?`<div style="margin-top:4px"><span class="udot">${c.unread>99?'99+':c.unread}</span></div>`:''}</div></div>`).join(''):'<div class="empty glass" style="border-radius:18px">还没有私聊。从首页点别人头像，进他主页发私聊</div>';
  return `<div class="row" style="margin:4px 0 10px"><div style="font-size:16px;font-weight:900">私聊</div><div class="spacer"></div><span style="font-size:12px;color:var(--dim)">${unreadTotal()>0?unreadTotal()+' 条未读':'和同学单独聊'}</span></div>${list}`}
 
-function composerHTML(){const ed=S.compose.id?S.posts.find(p=>p.id===S.compose.id):null,d=ed||{title:'',body:'',media_type:'none',media_url:'',internal:false};
+function composerHTML(){const ed=S.compose.id?S.posts.find(p=>p.id===S.compose.id):null,d=ed||{title:'',body:'',media_type:'none',media_url:'',internal:false,anonymous:false};
 const su=d.media_type!=='none'&&d.media_url&&d.media_url.indexOf('data:')!==0;
+const cnt=(d.media_urls&&d.media_urls.length)||(su?1:0);
 return `<div class="mask" data-act="close-modal"><div class="sheet glass" data-stop="1"><h2>${ed?'编辑内容':'发布新内容'}</h2>
 <form data-form="post">
 <div class="field"><label>标题（可留空）</label><input name="title" value="${esc(d.title||'')}" maxlength="60"></div>
 <div class="field"><label>正文</label><textarea name="body" rows="5">${esc(d.body||'')}</textarea></div>
-<div class="field"><label>图片 / 视频（不选 = 保留原媒体）</label><input type="file" name="file" accept="image/*,video/*"></div>
+<div class="field"><label>图片（可多选，最多 9 张，像微信一样发九宫格）/ 视频</label><input type="file" name="file" accept="image/*,video/*" multiple><div class="warn">${cnt?`当前已有 ${cnt} 张图，不重新选就保留`:'一张不选也可以，只发文字'}</div></div>
 <div class="field"><label>或粘贴媒体链接</label><input name="media_url" value="${esc(su?d.media_url:'')}" placeholder="https://…"></div>
+<div class="field" style="background:#f2f4f7;border-radius:14px;padding:10px 12px"><label style="display:flex;gap:8px;align-items:center;margin:0"><input type="checkbox" name="anonymous" style="width:16px;height:16px" ${d.anonymous?'checked':''}> <span>匿名发布<small style="display:block;color:#6b7c8c;font-weight:600">别人只看到「匿名同学」，点不进你的主页；你自己和管理员仍看得到本名</small></span></label></div>
 ${isAdmin()?`<div class="field"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="pinned" style="width:16px;height:16px" ${d.pinned?'checked':''}> 置顶这条</label></div>`:''}
 ${myRank()>=2?`<div class="field" style="background:#f3f0ff;border-radius:14px;padding:10px 12px"><label style="display:flex;gap:8px;align-items:center;margin:0"><input type="checkbox" name="internal" style="width:16px;height:16px" ${d.internal?'checked':''}> <span>仅内部可见<small style="display:block;color:#6d5bc0;font-weight:600">只有管理员和作者看得到</small></span></label></div>`:''}
 <div class="row" style="margin-top:14px"><button class="btn primary" type="submit" style="flex:1">${ed?'保存修改':'发布'}</button><button class="btn" type="button" data-act="close-modal">取消</button></div>
 </form></div></div>`}
 
 function viewHTML(){const p=S.posts.find(x=>x.id===S.view);if(!p)return'';
-const liked=(p.likes||[]).indexOf(S.user.id)>-1;let m='';
-if(p.media_url)m=p.media_type==='video'?`<div class="pmedia"><video src="${esc(p.media_url)}" controls playsinline></video></div>`:`<div class="pmedia"><img src="${esc(p.media_url)}"></div>`;
-const cs=S.comments.map(c=>`<div class="cmt">${avaHTML(c.author_name,avatarOf(c.author_id),'sm')}<div class="cb"><b>${esc(c.author_name)}${badgesHTML(c.author_name)}</b> <time>${ago(c.created_at)}</time><p>${nl(c.body)}</p></div>${(c.author_id===S.user.id||myRank()>=2)?`<button class="btn mini ghost" data-act="del-cmt" data-id="${c.id}">删</button>`:''}</div>`).join('');
+const liked=(p.likes||[]).indexOf(S.user.id)>-1;
+const hide=hideAuthorOf(p),shown=hide?'匿名同学':p.author_name;
+const anon=p.anonymous?`<i class="anon ${hide?'':'mine'}">${hide?'匿名':'我匿名的'}</i>`:'';
+const cs=S.comments.map(c=>{const ch=!!c.anonymous&&c.author_id!==S.user.id&&myRank()<2,cn=ch?'匿名同学':c.author_name;
+ return `<div class="cmt">${avaHTML(cn,ch?'':avatarOf(c.author_id),'sm')}<div class="cb"><b>${esc(cn)}${c.anonymous?`<i class="anon ${ch?'':'mine'}">${ch?'匿名':'我匿名的'}</i>`:''}${ch?'':badgesHTML(c.author_name)}</b> <time>${ago(c.created_at)}</time><p>${nl(c.body)}</p></div>${(c.author_id===S.user.id||myRank()>=2)?`<button class="btn mini ghost" data-act="del-cmt" data-id="${c.id}">删</button>`:''}</div>`}).join('');
 return `<div class="mask" data-act="close-modal"><div class="sheet glass" data-stop="1">
-<div style="display:flex;align-items:center;gap:9px;margin-bottom:12px">${avaHTML(p.author_name,avatarOf(p.author_id),'lg','open',p.author_id)}<div style="flex:1;min-width:0"><b style="font-size:15px">${esc(p.author_name)}${badgesHTML(p.author_name)}${p.internal?'<i class="bd bd-lock">仅内部</i>':''}</b><div style="font-size:11.5px;color:var(--dim)">${ago(p.created_at)}</div></div><button class="btn mini" data-act="close-modal">关闭</button></div>
-${p.title?`<div class="ptitle" style="font-size:18px">${nl(p.title)}</div>`:''}${p.body?`<div class="ptext">${nl(p.body)}</div>`:''}${m}
+<div style="display:flex;align-items:center;gap:9px;margin-bottom:12px">${authorHTML(p,'lg','open')}<div style="flex:1;min-width:0"><b style="font-size:15px">${esc(shown)}${anon}${hide?'':badgesHTML(p.author_name)}${p.internal?'<i class="bd bd-lock">仅内部</i>':''}</b><div style="font-size:11.5px;color:var(--dim)">${ago(p.created_at)}</div></div><button class="btn mini" data-act="close-modal">关闭</button></div>
+${p.title?`<div class="ptitle" style="font-size:18px">${nl(p.title)}</div>`:''}${p.body?`<div class="ptext">${nl(p.body)}</div>`:''}${mediaHTML(p)}
 <div class="pacts" style="margin-top:12px;border-top:1px solid rgba(18,28,45,.07);padding-top:10px"><button class="act ${liked?'on':''}" data-act="like" data-id="${p.id}"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-9.2A4.1 4.1 0 0 1 12 7a4.1 4.1 0 0 1 7 3.8C19 15.6 12 20 12 20z"/></svg>${p.likes.length}</button><span class="act" style="cursor:default">${p.comment_count} 条评论</span></div>
 <div style="margin-top:6px">${cs||'<div class="empty" style="padding:22px;font-size:13px">还没有评论</div>'}</div>
-<form data-form="comment" data-id="${p.id}" style="margin-top:12px"><div class="row"><input name="body" placeholder="友善发言…" maxlength="300" required><button class="btn primary" type="submit">发送</button></div></form>
+<form data-form="comment" data-id="${p.id}" style="margin-top:12px"><div class="row"><input name="body" placeholder="友善发言…" maxlength="300" required><button class="btn primary" type="submit">发送</button></div>
+<label style="display:flex;gap:7px;align-items:center;margin-top:8px;font-size:12px;color:var(--dim)"><input type="checkbox" name="anonymous" style="width:15px;height:15px"> 匿名评论（别人只看到「匿名同学」）</label></form>
 </div></div>`}
 
 function prodFormHTML(){return `<div class="mask" data-act="close-modal"><div class="sheet glass" data-stop="1"><h2>发布产品</h2>
@@ -564,6 +604,7 @@ if(act==='close-modal'){S.compose=null;S.view=null;S.prodForm=null;S.prodView=nu
 if(act==='prodNew'){S.prodForm=true;renderModal();return}
 if(act==='openProdD'){S.prodView=id;renderModal();return}
 if(act==='pcat'){S.prodCat=id;render();return}
+if(act==='ffilter'){S.feedFilter=id;render();return}
 if(act==='copyLink'){const u=t.dataset.url;try{await navigator.clipboard.writeText(u);toast('已复制')}catch(e){toast('复制失败，长按链接手选吧')}return}
 if(act==='goLink'){window.open(t.dataset.url,'_blank');return}
 if(act==='prodDel'){if(!confirm('确定删除这个产品吗？'))return;try{await api.deleteProduct(id);S.prodView=null;await loadProducts();render();toast('已删除')}catch(e){toast(e.message)}return}
@@ -602,8 +643,10 @@ if(['uok','uno','uban','umute','uunmute','udel'].indexOf(act)>-1){
  return}
 });
 
-document.addEventListener('input',ev=>{if(!ev.target.dataset||ev.target.dataset.role!=='adminq')return;
-S.adminQ=ev.target.value;const b=$('#ulist');if(b)b.innerHTML=userListHTML()});
+document.addEventListener('input',ev=>{const role=ev.target.dataset&&ev.target.dataset.role;
+if(!role)return;
+if(role==='adminq'){S.adminQ=ev.target.value;const b=$('#ulist');if(b)b.innerHTML=userListHTML();return}
+if(role==='feedq'){S.feedQ=ev.target.value;const b=$('#feedlist');if(b)b.innerHTML=feedListHTML();return}});
 
 document.addEventListener('change',async ev=>{const i=ev.target;
 if(!i.dataset||i.dataset.role!=='avatar')return;
@@ -645,20 +688,30 @@ if(k==='post'){
  busy();
  try{
   let mu=(f.media_url.value||'').trim(),mt=mu?(/\.(mp4|webm|mov|m4v)(\?|$)/i.test(mu)?'video':'image'):'none';
-  const file=f.file.files&&f.file.files[0];
-  if(file){mu=await api.upload(file);mt=file.type.indexOf('video')===0?'video':'image'}
-  const pl={author_id:S.user.id,author_name:S.user.username,title:f.title.value.trim(),body:f.body.value.trim(),media_type:mt,media_url:mu,pinned:!!(f.pinned&&f.pinned.checked),internal:!!(f.internal&&f.internal.checked)};
+  let urls=[];
+  const files=(f.file&&f.file.files)?Array.from(f.file.files).slice(0,9):[];
+  if(files.length){
+   const vid=files.find(x=>x.type.indexOf('video')===0);
+   if(vid){toast('正在上传视频…');mu=await api.upload(vid);mt='video';urls=[mu]}
+   else{
+    mt='image';
+    for(let i=0;i<files.length;i++){toast('正在上传 '+(i+1)+'/'+files.length+'…');urls.push(await api.upload(files[i]))}
+    mu=urls[0];
+   }
+  }else if(mt==='image'&&mu){urls=[mu]}
+  const pl={author_id:S.user.id,author_name:S.user.username,title:f.title.value.trim(),body:f.body.value.trim(),media_type:mt,media_url:mu,media_urls:(mt==='image'&&urls.length>1)?urls:null,anonymous:!!(f.anonymous&&f.anonymous.checked),pinned:!!(f.pinned&&f.pinned.checked),internal:!!(f.internal&&f.internal.checked)};
   const ed=!!S.compose.id;
   if(!ed&&!pl.title&&!pl.body&&!pl.media_url){done();return toast('写点内容再发吧')}
   if(ed){delete pl.author_id;delete pl.author_name;await api.updatePost(S.compose.id,pl)}else await api.createPost(pl);
-  S.compose=null;await loadPosts();render();toast(pl.internal?'已发布，仅内部可见 🔒':'搞定 ✨')
+  S.compose=null;await loadPosts();render();
+  toast(pl.internal?'已发布，仅内部可见 🔒':pl.anonymous?'已匿名发布 🕶':'搞定 ✨')
  }catch(e){toast(e.message)}
  done();return}
 if(k==='comment'){
  if(isMuted()){done();return toast('正在禁言中，不能评论')}
  const b=f.body.value.trim();if(!b)return;
  busy();
- try{await api.addComment({post_id:f.dataset.id,author_id:S.user.id,author_name:S.user.username,body:b});
+ try{await api.addComment({post_id:f.dataset.id,author_id:S.user.id,author_name:S.user.username,body:b,anonymous:!!(f.anonymous&&f.anonymous.checked)});
   S.comments=await api.listComments(f.dataset.id);await loadPosts();renderModal()}catch(e){toast(e.message)}
  done();return}
 if(k==='product'){
