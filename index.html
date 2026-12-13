@@ -55,7 +55,8 @@ input:disabled{opacity:.65;background:#eef1f4}
 .ava.lg{width:54px;height:54px;font-size:22px}
 .ava.xl{width:90px;height:90px;font-size:34px}
 .wrap2{width:min(620px,100%);margin:0 auto;padding:12px 12px 108px}
-.post{display:flex;gap:11px;padding:14px 15px;background:rgba(255,255,255,.7);border:1px solid rgba(255,255,255,.95);border-radius:18px;margin-bottom:11px;box-shadow:0 6px 18px rgba(25,40,70,.05);animation:rise .45s var(--e) both}
+.post{display:flex;gap:11px;padding:14px 15px;background:rgba(255,255,255,.7);border:1px solid rgba(255,255,255,.95);border-radius:18px;margin-bottom:11px;box-shadow:0 6px 18px rgba(25,40,70,.05);transition:filter .18s}
+.post:active{filter:brightness(.985)}
 @keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 .pc{flex:1;min-width:0}
 .prow{display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:14px}
@@ -87,7 +88,8 @@ input:disabled{opacity:.65;background:#eef1f4}
 .bd img{width:12px;height:12px;border-radius:2px;margin-right:4px;vertical-align:-2px}
 .cchip.on{background:var(--txt);color:#fff;border-color:var(--txt)}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:11px}
-.pcard{border-radius:16px;overflow:hidden;background:rgba(255,255,255,.75);border:1px solid rgba(255,255,255,.95);cursor:pointer;box-shadow:0 6px 18px rgba(25,40,70,.06);transition:.25s}
+.pcard{border-radius:16px;overflow:hidden;background:rgba(255,255,255,.75);border:1px solid rgba(255,255,255,.95);cursor:pointer;box-shadow:0 6px 18px rgba(25,40,70,.06);transition:transform .22s var(--e),filter .18s}
+.pcard:active{transform:scale(.985)}
 .pcover{aspect-ratio:16/9;background:#e9eef3 center/cover no-repeat;position:relative}
 .pcover b{position:absolute;left:8px;bottom:8px;font-size:10px;font-weight:800;color:#fff;background:rgba(15,20,25,.55);padding:2px 7px;border-radius:6px}
 .pcover i{position:absolute;right:8px;bottom:8px;font-style:normal;font-size:9.5px;font-weight:800;color:#fff;background:rgba(15,138,77,.85);padding:2px 6px;border-radius:6px}
@@ -226,6 +228,42 @@ input:disabled{opacity:.65;background:#eef1f4}
 .tree.shot .tbox{position:relative;left:auto;top:auto;transform:none;width:min(96%,500px)}
 .shotTip{position:absolute;left:50%;top:calc(16px + env(safe-area-inset-top));transform:translateX(-50%);z-index:9;padding:7px 15px;border-radius:999px;background:rgba(10,12,26,.62);color:#fff;font-size:11.5px;font-weight:700;animation:tfade .4s}
 @media(min-width:700px){.grid{grid-template-columns:repeat(3,1fr)}}
+
+/* ===== 动效层：一次性动画为主，循环动画只留给圣诞树场景 ===== */
+/* 切页才播入场：整页重绘（点赞、筛选、15 秒轮询）不会让列表再抖一遍 */
+.wrap2.pgin{animation:pagein .28s var(--e) both}
+@keyframes pagein{from{opacity:0;transform:translate3d(0,10px,0) scale(.995)}to{opacity:1;transform:none}}
+.pgin .post,.pgin .pcard{animation:rise .34s var(--e) both}
+.pgin .post:nth-child(2),.pgin .pcard:nth-child(2){animation-delay:.04s}
+.pgin .post:nth-child(3),.pgin .pcard:nth-child(3){animation-delay:.08s}
+.pgin .post:nth-child(4),.pgin .pcard:nth-child(4){animation-delay:.12s}
+.pgin .post:nth-child(5),.pgin .pcard:nth-child(5){animation-delay:.16s}
+.pgin .post:nth-child(6),.pgin .pcard:nth-child(6){animation-delay:.2s}
+.pgin .post:nth-child(7),.pgin .pcard:nth-child(7){animation-delay:.24s}
+.pgin .post:nth-child(n+8),.pgin .pcard:nth-child(n+8){animation-delay:.28s}
+@keyframes rise{from{opacity:0;transform:translate3d(0,10px,0)}to{opacity:1;transform:none}}
+
+/* 底部 tab：颜色、图标、按下都给反馈 */
+.tnav{transition:color .18s var(--e),background .18s var(--e),transform .18s var(--e)}
+.tnav svg{transition:transform .24s var(--e)}
+.tnav.on svg{transform:translateY(-1px) scale(1.08)}
+.tnav:active{transform:scale(.93)}
+
+/* 点赞：爱心 1→1.35→1 弹一下，外加 8 个粒子往外炸 */
+.act{position:relative}
+.act.pop svg{animation:heartpop .5s var(--e) both}
+@keyframes heartpop{0%{transform:scale(.82)}35%{transform:scale(1.35)}62%{transform:scale(.96)}100%{transform:scale(1)}}
+.spark{position:absolute;left:19px;top:50%;width:4px;height:4px;border-radius:50%;background:var(--pink);pointer-events:none;animation:spark .44s var(--e) both}
+@keyframes spark{0%{opacity:.95;transform:translate(-50%,-50%) rotate(var(--a)) translateY(0) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) rotate(var(--a)) translateY(-15px) scale(.35)}}
+
+/* 省电：列表徽章扫光、未读红点脉冲这类常驻循环关掉；圣诞按钮只弹三下 */
+.bd::after{animation:none}
+.dot{animation:none}
+.xmasbtn{animation:xbeat 2.2s ease-in-out 3}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
+}
 </style>
 </head>
 <body>
@@ -454,14 +492,18 @@ function authorHTML(p,cls,act){
  const hide=hideAuthorOf(p),name=hide?'匿名同学':p.author_name;
  return avaHTML(name,hide?'':avatarOf(p.author_id),cls||'',hide?'':(act||''),p.author_id)}
 
+/** 点赞时往按钮里塞的 8 个粒子，纯 CSS 动画，跑完就随重绘消失 */
+const SPARKS=Array.from({length:8},(_,k)=>'<i class="spark" style="--a:'+(k*45)+'deg"></i>').join('');
+
 function postHTML(p,i){const liked=(p.likes||[]).indexOf(S.user.id)>-1,can=myRank()>=2||p.author_id===S.user.id;
+const pop=S._like===p.id&&liked;
 const lock=p.internal?'<i class="bd bd-lock">仅内部</i>':'';
 const hide=hideAuthorOf(p),shown=hide?'匿名同学':p.author_name;
 const anon=p.anonymous?`<i class="anon ${hide?'':'mine'}">${hide?'匿名':'我匿名的'}</i>`:'';
 return `<article class="post" style="animation-delay:${Math.min(i*.04,.3)}s">${authorHTML(p,'','open')}
 <div class="pc"><div class="prow"><b ${hide?'':'data-act="openUser" data-id="'+esc(p.author_id)+'"'} style="cursor:${hide?'default':'pointer'}">${esc(shown)}${anon}${hide?'':badgesHTML(p.author_name)}${lock}</b><time>· ${ago(p.created_at)}</time>${p.pinned?'<span class="bd bd-owner" style="margin-left:auto">置顶</span>':''}</div>
 ${p.title?`<div class="ptitle">${nl(p.title)}</div>`:''}${p.body?`<div class="ptext">${nl(p.body)}</div>`:''}${mediaHTML(p)}
-<div class="pacts"><button class="act ${liked?'on':''}" data-act="like" data-id="${p.id}"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-9.2A4.1 4.1 0 0 1 12 7a4.1 4.1 0 0 1 7 3.8C19 15.6 12 20 12 20z"/></svg>${p.likes.length||''}</button>
+<div class="pacts"><button class="act ${liked?'on':''} ${pop?'pop':''}" data-act="like" data-id="${p.id}">${pop?SPARKS:''}<svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-9.2A4.1 4.1 0 0 1 12 7a4.1 4.1 0 0 1 7 3.8C19 15.6 12 20 12 20z"/></svg>${p.likes.length||''}</button>
 <button class="act" data-act="open" data-id="${p.id}"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-8 8H8l-4 3v-6.6A8 8 0 0 1 13 4a8 8 0 0 1 8 8z"/></svg>${p.comment_count||''}</button>
 <div class="spacer"></div>${isAdmin()?`<button class="act" data-act="pin" data-id="${p.id}">${p.pinned?'取消置顶':'置顶'}</button>`:''}${can?`<button class="act" data-act="edit" data-id="${p.id}">编辑</button><button class="act" data-act="del" data-id="${p.id}">删除</button>`:''}</div></div></article>`}
 
@@ -715,7 +757,7 @@ const cs=S.comments.map(c=>{const ch=!!c.anonymous&&c.author_id!==S.user.id&&myR
 return `<div class="mask" data-act="close-modal"><div class="sheet glass" data-stop="1">
 <div style="display:flex;align-items:center;gap:9px;margin-bottom:12px">${authorHTML(p,'lg','open')}<div style="flex:1;min-width:0"><b style="font-size:15px">${esc(shown)}${anon}${hide?'':badgesHTML(p.author_name)}${p.internal?'<i class="bd bd-lock">仅内部</i>':''}</b><div style="font-size:11.5px;color:var(--dim)">${ago(p.created_at)}</div></div><button class="btn mini" data-act="close-modal">关闭</button></div>
 ${p.title?`<div class="ptitle" style="font-size:18px">${nl(p.title)}</div>`:''}${p.body?`<div class="ptext">${nl(p.body)}</div>`:''}${mediaHTML(p)}
-<div class="pacts" style="margin-top:12px;border-top:1px solid rgba(18,28,45,.07);padding-top:10px"><button class="act ${liked?'on':''}" data-act="like" data-id="${p.id}"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-9.2A4.1 4.1 0 0 1 12 7a4.1 4.1 0 0 1 7 3.8C19 15.6 12 20 12 20z"/></svg>${p.likes.length}</button><span class="act" style="cursor:default">${p.comment_count} 条评论</span></div>
+<div class="pacts" style="margin-top:12px;border-top:1px solid rgba(18,28,45,.07);padding-top:10px"><button class="act ${liked?'on':''} ${S._like===p.id&&liked?'pop':''}" data-act="like" data-id="${p.id}">${S._like===p.id&&liked?SPARKS:''}<svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-9.2A4.1 4.1 0 0 1 12 7a4.1 4.1 0 0 1 7 3.8C19 15.6 12 20 12 20z"/></svg>${p.likes.length}</button><span class="act" style="cursor:default">${p.comment_count} 条评论</span></div>
 <div style="margin-top:6px">${cs||'<div class="empty" style="padding:22px;font-size:13px">还没有评论</div>'}</div>
 <form data-form="comment" data-id="${p.id}" style="margin-top:12px"><div class="row"><input name="body" placeholder="友善发言…" maxlength="300" required><button class="btn primary" type="submit">发送</button></div>
 <label style="display:flex;gap:7px;align-items:center;margin-top:8px;font-size:12px;color:var(--dim)"><input type="checkbox" name="anonymous" style="width:15px;height:15px"> 匿名评论（别人只看到「匿名同学」）</label></form>
@@ -770,11 +812,11 @@ if(!sb){a.innerHTML='<div style="padding:40px;color:#c0392b;font-size:14px">Supa
 if(!S.user){a.innerHTML=authHTML();renderModal();return}
 if(S.user.status!=='approved'||myRank()===0){a.innerHTML=gateHTML();renderModal();return}
 if(S.page==='admin'&&myRank()<2)S.page='me';
-const changed=(S._lastPage!==S.page);
-S._lastPage=S.page;
+const changed=(S._lastPage!==S.page)||!S._painted;
+S._lastPage=S.page;S._painted=true;
 const body=S.page==='products'?productsHTML():S.page==='chat'?chatHTML():S.page==='admin'?adminHTML():S.page==='user'?userPageHTML():S.page==='me'?meHTML():feedHTML();
 const hideNav=(S.page==='chat'&&!!S.chat);
-a.innerHTML=headerHTML()+`<main class="wrap2" style="${hideNav?'padding-bottom:22px':''}">${isMuted()?'<div class="notice">你正在被禁言，暂时不能发帖和评论。</div>':''}${body}</main>`+navHTML()+(S.tree?treeHTML():'');
+a.innerHTML=headerHTML()+`<main class="wrap2 ${changed?'pgin':''}" style="${hideNav?'padding-bottom:22px':''}">${isMuted()?'<div class="notice">你正在被禁言，暂时不能发帖和评论。</div>':''}${body}</main>`+navHTML()+(S.tree?treeHTML():'');
 if(S.tree)bindTreeSwipe();
 document.body.classList.toggle('lock',!!(S.compose||S.view||S.prodForm||S.prodView||S.mini||S.tree));
 renderModal();
@@ -831,7 +873,8 @@ if(act==='treeWishClose'){S.treeView=null;render();return}
 if(act==='copyLink'){const u=t.dataset.url;try{await navigator.clipboard.writeText(u);toast('已复制')}catch(e){toast('复制失败，长按链接手选吧')}return}
 if(act==='goLink'){window.open(t.dataset.url,'_blank');return}
 if(act==='prodDel'){if(!confirm('确定删除这个产品吗？'))return;try{await api.deleteProduct(id);S.prodView=null;await loadProducts();render();toast('已删除')}catch(e){toast(e.message)}return}
-if(act==='like'){const p=S.posts.find(x=>x.id===id);if(!p)return;const i=p.likes.indexOf(S.user.id);i>-1?p.likes.splice(i,1):p.likes.push(S.user.id);render();
+if(act==='like'){const p=S.posts.find(x=>x.id===id);if(!p)return;const i=p.likes.indexOf(S.user.id);const willLike=i<0;i>-1?p.likes.splice(i,1):p.likes.push(S.user.id);
+ S._like=willLike?id:null;render();setTimeout(()=>{if(S._like===id)S._like=null},700);
  try{await api.toggleLike(id,S.user.id)}catch(e){toast('点赞失败：'+e.message);await loadPosts();render()}return}
 if(act==='open'){openPost(id);return}
 if(act==='pin'){if(!isAdmin())return;const p=S.posts.find(x=>x.id===id);
@@ -971,8 +1014,12 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){
  render();
  setInterval(async()=>{
   if(!S.user||myRank()===0)return;
+  // 先记一份「有没有真的变」，没变就不重绘：否则列表每 15 秒重新播一遍入场动画
+  const before=[S.msgs.length,(S.msgs[0]||{}).id,S.pending,S.posts.length].join('|');
   await refreshPending();
   await loadMsgs();
+  const after=[S.msgs.length,(S.msgs[0]||{}).id,S.pending,S.posts.length].join('|');
+  if(before===after)return;
   const tag=document.activeElement&&document.activeElement.tagName;
   const typing=(tag==='INPUT'||tag==='TEXTAREA');
   const modalOpen=!!(S.compose||S.view||S.prodForm||S.prodView||S.mini||S.tree);
