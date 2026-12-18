@@ -71,10 +71,39 @@ input:disabled{opacity:.65;background:#eef1f4}
 .nine .nc img{width:100%;height:100%;object-fit:cover;display:block}
 .anon{display:inline-block;font-size:9.5px;font-weight:900;color:#5f7386;background:#eff2f6;border-radius:6px;padding:1px 6px;margin-left:4px;vertical-align:middle}
 .anon.mine{color:#9a6100;background:#fff4e0}
-.searchbar{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.82);border:1px solid var(--line);border-radius:999px;padding:8px 14px;margin:2px 0 9px}
-.searchbar span{color:var(--dim);font-size:15px;line-height:1}
-.searchbar input{border:none;background:transparent;padding:0;font-size:14px;border-radius:0}
+/* 瘦身搜索栏 38px + 右侧独立筛选按钮 + 底部筛选弹窗 */
+.searchrow{display:flex;align-items:center;gap:8px;margin:2px 0 8px}
+.searchbar{flex:1;min-width:0;display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.86);border:1px solid var(--line);border-radius:999px;padding:0 12px;height:38px;margin:0}
+.searchbar span{color:var(--dim);font-size:13px;line-height:1;flex:none}
+.searchbar input{border:none;background:transparent;padding:0;font-size:13.5px;border-radius:0;height:36px;min-width:0}
 .searchbar input:focus{box-shadow:none;border:none;background:transparent}
+.searchbar .sclr{border:none;background:#eef1f4;color:var(--dim);width:18px;height:18px;border-radius:50%;font-size:13px;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0;flex:none}
+.fbtn{position:relative;width:38px;height:38px;flex:none;border-radius:13px;background:rgba(255,255,255,.86);border:1px solid var(--line);display:grid;place-items:center;cursor:pointer;color:var(--dim);transition:.2s var(--e);padding:0}
+.fbtn:active{transform:scale(.93)}
+.fbtn.on{background:var(--txt);color:#fff;border-color:var(--txt)}
+.fbtn i{position:absolute;top:-3px;right:-3px;width:10px;height:10px;border-radius:50%;background:#34c759;border:2px solid #fff;display:none}
+.fbtn.on i{display:block}
+.fbtn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
+.factive{display:inline-flex;align-items:center;gap:5px;margin:0 0 8px 4px;padding:4px 11px;border-radius:999px;background:rgba(29,155,240,.1);color:var(--blue);font-size:11.5px;font-weight:800;cursor:pointer;border:none;font-family:inherit}
+.fsheet{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:70;width:min(560px,calc(100% - 20px));padding:10px 18px 18px;border-radius:24px;background:#f9fafc;animation:sin .32s var(--e);box-shadow:0 20px 50px rgba(20,30,50,.2)}
+.fhandle{width:38px;height:4px;border-radius:99px;background:rgba(15,20,25,.16);margin:0 auto 12px}
+.fsheet h2{margin:0 0 13px;font-size:16px;font-weight:900;display:flex;align-items:center}
+.fsheet h2 small{margin-left:auto;font-size:13px;color:var(--blue);cursor:pointer;font-weight:800}
+.fopts{display:flex;flex-wrap:wrap;gap:9px}
+.fopt{display:inline-flex;align-items:center;gap:5px;padding:9px 15px;border-radius:999px;border:1px solid var(--line);background:#fff;font-size:13.5px;font-weight:700;color:#33414f;cursor:pointer;font-family:inherit;transition:.18s var(--e)}
+.fopt:active{transform:scale(.95)}
+.fopt.on{background:var(--txt);color:#fff;border-color:var(--txt)}
+.fopt small{font-size:11px;opacity:.6;font-weight:700}
+.fopt img{width:14px;height:14px;border-radius:3px}
+/* 管理后台：登录设备 / 机器码 */
+.devlist{margin-top:6px;display:flex;flex-direction:column;gap:5px}
+.devrow{display:flex;align-items:center;gap:7px;padding:7px 9px;border-radius:11px;background:rgba(15,20,25,.045)}
+.devrow.off{background:rgba(214,31,78,.08)}
+.devrow .dico{font-size:15px;flex:none}
+.devrow .dinfo{flex:1;min-width:0;font-size:11px;color:var(--dim);line-height:1.55}
+.devrow .dinfo b{display:block;font-size:11.5px;color:var(--txt);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.devrow .dinfo code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10.5px;font-weight:800;color:#33414f;background:rgba(15,20,25,.06);padding:1px 4px;border-radius:4px}
+.devrow.off .dinfo code,.devrow.off .dinfo .dbn{color:#d61f4e}
 .pacts{display:flex;align-items:center;gap:2px;margin-top:8px;margin-left:-8px}
 .act{display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:999px;font-size:12.5px;font-weight:700;color:var(--dim);background:none;border:none;cursor:pointer;font-family:inherit;transition:.22s}
 .act.on{color:var(--pink)}
@@ -249,12 +278,29 @@ input:disabled{opacity:.65;background:#eef1f4}
 .tnav.on svg{transform:translateY(-1px) scale(1.08)}
 .tnav:active{transform:scale(.93)}
 
-/* 点赞：爱心 1→1.35→1 弹一下，外加 8 个粒子往外炸 */
+/* 点赞：爱心左摆→1.45 回弹 + 按钮整体弹一下 + 扩散光环 + 10 个三色粒子 */
 .act{position:relative}
-.act.pop svg{animation:heartpop .5s var(--e) both}
-@keyframes heartpop{0%{transform:scale(.82)}35%{transform:scale(1.35)}62%{transform:scale(.96)}100%{transform:scale(1)}}
-.spark{position:absolute;left:19px;top:50%;width:4px;height:4px;border-radius:50%;background:var(--pink);pointer-events:none;animation:spark .44s var(--e) both}
-@keyframes spark{0%{opacity:.95;transform:translate(-50%,-50%) rotate(var(--a)) translateY(0) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) rotate(var(--a)) translateY(-15px) scale(.35)}}
+.act.pop{animation:actpop .38s var(--e) both}
+@keyframes actpop{0%{transform:scale(.9)}40%{transform:scale(1.13)}100%{transform:scale(1)}}
+.act.pop svg{animation:heartpop .62s cubic-bezier(.22,1.35,.36,1) both}
+@keyframes heartpop{0%{transform:scale(.7) rotate(-18deg)}28%{transform:scale(1.45) rotate(12deg)}52%{transform:scale(.92) rotate(-5deg)}76%{transform:scale(1.08) rotate(2deg)}100%{transform:scale(1) rotate(0)}}
+.act.pop::after{content:'';position:absolute;left:19px;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;border:2px solid var(--pink);pointer-events:none;animation:likering .48s var(--e) both}
+@keyframes likering{0%{opacity:.75;transform:scale(.3)}100%{opacity:0;transform:scale(2.1)}}
+.spark{position:absolute;left:19px;top:50%;width:5px;height:5px;border-radius:50%;background:var(--c,var(--pink));pointer-events:none;animation:spark .5s cubic-bezier(.2,.7,.3,1) both}
+@keyframes spark{0%{opacity:1;transform:translate(-50%,-50%) rotate(var(--a)) translateY(-2px) scale(1.1)}70%{opacity:.85}100%{opacity:0;transform:translate(-50%,-50%) rotate(var(--a)) translateY(calc(var(--d,16px) * -1)) scale(.2)}}
+
+/* 圣诞树：整页缩放淡入、树从 0.82 弹出来、顶栏/底部错位滑入；退出时缩小淡出回原页 */
+.tree.tin{animation:treein .44s var(--e) both}
+@keyframes treein{0%{opacity:0;transform:scale(1.05)}100%{opacity:1;transform:none}}
+.tree.tin .ttop{animation:tinTop .42s var(--e) both .08s}
+@keyframes tinTop{from{opacity:0;transform:translateY(-18px)}to{opacity:1;transform:none}}
+.tree.tin .thero{animation:tinUp .46s var(--e) both .12s}
+.tree.tin .tbox{animation:tinTree .64s cubic-bezier(.22,1.35,.36,1) both .06s}
+@keyframes tinTree{from{opacity:0;transform:translate(-50%,-46%) scale(.82)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+.tree.tin .tfoot{animation:tinUp .5s var(--e) both .24s}
+@keyframes tinUp{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+.tree.leaving{animation:treeout .32s var(--e) both;pointer-events:none}
+@keyframes treeout{0%{opacity:1;transform:none}100%{opacity:0;transform:scale(.93) translateY(26px)}}
 
 /* 省电：列表徽章扫光、未读红点脉冲这类常驻循环关掉；圣诞按钮只弹三下 */
 .bd::after{animation:none}
@@ -408,11 +454,26 @@ async listTreeWishes(){try{const{data,error}=await sb.from('tree_wishes').select
 async addTreeWish(w){try{const{error}=await sb.from('tree_wishes').insert(w);if(error)throw error;return true}catch(e){return false}},
 async getTreeScene(uid){if(!uid)return null;try{const{data,error}=await sb.from('tree_scene').select('scene').eq('user_id',uid).limit(1);if(error)return null;return data&&data[0]?data[0].scene:null}catch(e){return null}},
 async setTreeScene(scene){try{const{error}=await sb.from('tree_scene').upsert({user_id:S.user.id,scene:scene});if(error)throw error;return true}catch(e){return false}},
-async markRead(peer){try{await sb.from('messages').update({read_at:new Date().toISOString()}).eq('receiver_id',S.user.id).eq('sender_id',peer).is('read_at',null)}catch(e){}}
+async markRead(peer){try{await sb.from('messages').update({read_at:new Date().toISOString()}).eq('receiver_id',S.user.id).eq('sender_id',peer).is('read_at',null)}catch(e){}},
+/** 登录/启动时上报当前浏览器设备；返回 true 表示这台设备被封禁（已自动退出） */
+async reportDevice(){if(!S.user)return false;try{const r=await sb.rpc('hd_report_device',{p_code:webDevCode(),p_name:webDevName(),p_platform:'web',p_version:'web'});if(r.error)return false;const d=r.data;const banned=(d&&typeof d==='object')?!!d.banned:d===true;if(banned){try{await sb.auth.signOut()}catch(e){};S.user=null;S.bannedMsg='这台设备已被管理员封禁，换一台设备或联系管理员';return true}return false}catch(e){return false}},
+async listDevices(){try{const{data,error}=await sb.from('devices').select('*').order('last_seen',{ascending:false}).limit(500);if(error)return[];return data||[]}catch(e){return[]}},
+async setDeviceBanned(id,b){try{const{error}=await sb.from('devices').update({banned:b,banned_at:b?new Date().toISOString():null}).eq('id',id);return !error}catch(e){return false}},
+async deviceBanned(){try{const{data}=await sb.from('devices').select('banned').eq('user_id',S.user.id).eq('device_code',webDevCode()).limit(1);return !!(data&&data[0]&&data[0].banned)}catch(e){return false}}
 };
 
-const S={user:null,page:'feed',tab:'login',posts:[],profiles:{},people:[],realNames:{},products:[],users:[],msgs:[],chat:null,userPage:null,compose:null,prodForm:null,prodView:null,view:null,comments:[],adminQ:'',prodCat:'全部',pending:0,mini:null,feedQ:'',feedFilter:'全部',tree:false,treeWishes:[],treeAdd:false,treeOrn:'santa',treeBody:'',treeView:null,treeOwnerId:'',treeOwnerName:'',treePick:false,treeScene:'ice',treeShot:false,treeLock:false};
+const S={user:null,page:'feed',tab:'login',posts:[],profiles:{},people:[],realNames:{},products:[],users:[],msgs:[],chat:null,userPage:null,compose:null,prodForm:null,prodView:null,view:null,comments:[],adminQ:'',prodCat:'全部',pending:0,mini:null,feedQ:'',feedFilter:'全部',tree:false,treeWishes:[],treeAdd:false,treeOrn:'santa',treeBody:'',treeView:null,treeOwnerId:'',treeOwnerName:'',treePick:false,treeScene:'ice',treeShot:false,treeLock:false,_treeIn:false,filterOpen:null,devices:[],devicesLoaded:false,bannedMsg:''};
 const TITLES={'7891king':[{t:'♛ 站主',s:'owner'},{t:'管理员',s:'admin'},{t:'作者',s:'author'},{t:'SSSVIP',s:'svip'}],'骆真权':[{t:'管理员',s:'admin'}],'8045':[{t:'老乐',s:'admin'}],'带土':[{t:'农村人',s:'admin'}],'丁涛':[{t:'玻璃纤维',s:'admin'}],'谭力玮':[{t:'管理员',s:'admin'}],'xujingfeng00':[{t:'实名制上网第一人',s:'svip'}]};
+
+/* ===== 登录设备 / 机器码（网页端用浏览器本地设备号 + UA 识别） ===== */
+const shortCode=c=>String(c||'').slice(0,16).replace(/(.{4})(?=.)/g,'$1-');
+function webDevCode(){let c='';try{c=localStorage.getItem('hd_dev')||''}catch(e){};if(!c){c='web-'+rid()+'-'+Date.now().toString(36);try{localStorage.setItem('hd_dev',c)}catch(e){}}return c}
+function webDevName(){const ua=navigator.userAgent||'';const m=ua.match(/(Edg|OPR|Chrome|Firefox|Version)\/[\d.]+/);const b=m?(m[1]==='Version'?'Safari':m[1]==='Edg'?'Edge':m[1]==='OPR'?'Opera':m[1]):'浏览器';const os=/Android/i.test(ua)?'Android':/iPhone|iPad/i.test(ua)?'iOS':/Windows/i.test(ua)?'Windows':/Mac/i.test(ua)?'Mac':/Linux/i.test(ua)?'Linux':'';return b+(os?' · '+os:'')}
+
+/** 筛选弹窗：搜索栏右边的小按钮点开才显示选项 */
+function filterSheetHTML(){const isFeed=S.filterOpen==='feed';const opts=isFeed?['全部','图片','视频','我的']:['全部'].concat(CATS);const cur=isFeed?(S.feedFilter||'全部'):(S.prodCat||'全部');
+ const vis=visiblePosts();const cnt=isFeed?{全部:vis.length,'图片':vis.filter(p=>p.media_type!=='video'&&((p.media_urls&&p.media_urls.length)||p.media_url)).length,'视频':vis.filter(p=>p.media_type==='video').length,'我的':vis.filter(p=>p.author_id===S.user.id).length}:(function(){const o={全部:S.products.length};CATS.forEach(c=>o[c]=S.products.filter(x=>x.category===c).length);return o})();
+ return `<div class="mask" data-act="fclose"><div class="fsheet" data-stop="1"><div class="fhandle"></div><h2>${isFeed?'筛选内容':'按分区筛选'}<small data-act="fclose">完成</small></h2><div class="fopts">${opts.map(o=>`<button class="fopt ${cur===o?'on':''}" data-act="fset" data-id="${esc(o)}">${!isFeed&&o!=='全部'?catIcon(o):''}${esc(o)}<small>${cnt[o]||0}</small></button>`).join('')}</div></div></div>`}
 
 function roleOf(name){if(!name)return'member';const p=(S.people||[]).find(x=>x.username===name);if(p&&p.role)return p.role;return'member'}
 function rankOf(n,r){if(!n)return 1;const role=r||roleOf(n);
@@ -439,6 +500,7 @@ function badgesHTML(n,r,lim){let l=TITLES[n];const role=r||roleOf(n);
 function authHTML(){const lo=S.tab==='login';
 return `<div class="auth"><div class="auth-card glass">
 <div class="brand"><h1>${esc(CFG.SITE)}</h1><p>HAIDONG · INTRANET</p></div>
+${S.bannedMsg?`<div class="notice" style="border-color:rgba(214,31,78,.3);background:rgba(214,31,78,.08);color:#c11a45">🚫 ${esc(S.bannedMsg)}</div>`:''}
 <div class="tabs"><div class="tab ${lo?'on':''}" data-act="tab" data-id="login">登录</div><div class="tab ${lo?'':'on'}" data-act="tab" data-id="register">注册</div></div>
 <form data-form="${lo?'login':'register'}">
 <div class="field"><label>用户名</label><input name="username" placeholder="你的名字" maxlength="16" required></div>
@@ -492,8 +554,9 @@ function authorHTML(p,cls,act){
  const hide=hideAuthorOf(p),name=hide?'匿名同学':p.author_name;
  return avaHTML(name,hide?'':avatarOf(p.author_id),cls||'',hide?'':(act||''),p.author_id)}
 
-/** 点赞时往按钮里塞的 8 个粒子，纯 CSS 动画，跑完就随重绘消失 */
-const SPARKS=Array.from({length:8},(_,k)=>'<i class="spark" style="--a:'+(k*45)+'deg"></i>').join('');
+/** 点赞时往按钮里塞的 10 个三色粒子（纯 CSS 动画，跑完就随重绘消失） */
+const SPARK_COLORS=['#f91880','#ff4d6d','#ffc14d'];
+const SPARKS=Array.from({length:10},(_,k)=>'<i class="spark" style="--a:'+(k*36-90)+'deg;--d:'+(13+[0,5,2,7,1,6,3,5,0,4][k])+'px;--c:'+SPARK_COLORS[k%3]+';background:'+SPARK_COLORS[k%3]+'"></i>').join('');
 
 function postHTML(p,i){const liked=(p.likes||[]).indexOf(S.user.id)>-1,can=myRank()>=2||p.author_id===S.user.id;
 const pop=S._like===p.id&&liked;
@@ -517,9 +580,9 @@ function feedList(){const q=(S.feedQ||'').trim().toLowerCase(),f=S.feedFilter||'
 const feedListHTML=()=>{const list=feedList();
  return list.length?list.map(postHTML).join(''):`<div class="empty glass" style="border-radius:18px">${(S.feedQ||'').trim()||(S.feedFilter&&S.feedFilter!=='全部')?'没搜到，换个词或点「全部」看看':'还没有内容，点中间的 ＋ 发第一条'}</div>`};
 const feedHTML=()=>{
- const filters=['全部','图片','视频','我的'];
- return `<div class="searchbar"><span>🔍</span><input data-role="feedq" placeholder="搜索标题、正文或作者" value="${esc(S.feedQ||'')}" maxlength="40"></div>
- <div class="chips">${filters.map(f=>`<button class="cchip ${(S.feedFilter||'全部')===f?'on':''}" data-act="ffilter" data-id="${f}">${f}</button>`).join('')}</div>
+ const f=S.feedFilter||'全部',q=(S.feedQ||'').trim();
+ return `<div class="searchrow"><div class="searchbar"><span>🔍</span><input data-role="feedq" placeholder="搜索标题、正文或作者" value="${esc(S.feedQ||'')}" maxlength="40">${S.feedQ?`<button class="sclr" data-act="fqclear" aria-label="清空">×</button>`:''}</div><button class="fbtn ${f!=='全部'?'on':''}" data-act="fopen" data-id="feed" aria-label="筛选"><i></i><svg viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"/></svg></button></div>
+ ${(f!=='全部'||q)?`<button class="factive" data-act="fclear">${f!=='全部'?`筛选：${esc(f)}`:''}${f!=='全部'&&q?' · ':''}${q?`搜索：${esc(q)}`:''} · ${feedList().length} 条 ✕</button>`:''}
  <div id="feedlist">${feedListHTML()}</div>`};
 
 /* ===== 圣诞树（季节玩法，仿微信「我的圣诞树」） ===== */
@@ -571,11 +634,20 @@ function bindTreeSwipe(){
   if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)cycleScene(dx<0?1:-1)},{passive:true});
 }
 
+/** 退出圣诞树：先播缩小淡出动画，再真正关掉 */
+function closeTree(){
+ if(!S.tree)return;
+ const el=document.querySelector('.tree');
+ S.treeAdd=false;S.treeView=null;S.treePick=false;S.treeLock=false;S._treeIn=false;
+ if(!el||S.treeShot){S.tree=false;S.treeShot=false;render();return}
+ el.classList.add('leaving');
+ setTimeout(()=>{S.tree=false;S.treeShot=false;render()},310);
+}
 async function openTree(ownerId,ownerName){
  const me=S.user||{};
  S.treeOwnerId=ownerId||me.id||'';
  S.treeOwnerName=ownerName||(S.treeOwnerId===me.id?me.username:'同学');
- S.tree=true;S.treeAdd=false;S.treeView=null;S.treeBody='';S.treePick=false;S.treeShot=false;S.treeLock=false;
+ S.tree=true;S.treeAdd=false;S.treeView=null;S.treeBody='';S.treePick=false;S.treeShot=false;S.treeLock=false;S._treeIn=true;
  let cached='';try{cached=localStorage.getItem('hd_scene_'+S.treeOwnerId)||''}catch(e){}
  S.treeScene=sceneOf(cached)[0];
  S.treeWishes=localTree().filter(w=>(w.owner_id||w.author_id)===S.treeOwnerId);render();
@@ -628,7 +700,8 @@ function treeHTML(){
  <div class="tmirror"><img src="${TREE_IMG}" alt=""></div>
  </div></div>`;
  if(shot) return `<div class="tree shot" data-act="treeShotOff" style="background-image:url('${sc[2]}')">${flakes}${stage}<div class="shotTip">点一下屏幕退出截屏模式</div></div>`;
- return `<div class="tree" style="background-image:url('${sc[2]}')">
+ const tin=S._treeIn?1:0;S._treeIn=0;
+ return `<div class="tree ${tin?'tin':''}" style="background-image:url('${sc[2]}')">
  ${flakes}
  <div class="ttop"><button class="pill" data-act="treeClose">‹ 我的</button><div class="spacer2"></div>
   <button class="pill" data-act="treeShot">📷 隐藏</button>
@@ -651,9 +724,9 @@ function treeHTML(){
 
 const prodCard=p=>`<div class="pcard" data-act="openProdD" data-id="${p.id}"><div class="pcover" style="background-image:url('${esc(p.cover_url||'')}')"><b>${catIcon(p.category||'资源')}${esc(p.category||'资源')}</b>${p.file_url?'<i>附件</i>':''}</div><div class="pbody"><b>${esc(p.title)}</b><span>${esc(p.author_name||'')} · ${ago(p.created_at)}</span>${(p.author_id===S.user.id||myRank()>=2)?`<button class="act" style="margin-left:-8px;font-size:11.5px" data-act="prodDel" data-id="${p.id}">删除</button>`:''}</div></div>`;
 
-function productsHTML(){const cats=['全部'].concat(CATS);const list=S.products.filter(x=>S.prodCat==='全部'||x.category===S.prodCat);
-return `<div class="row" style="margin:4px 0 10px"><div style="font-size:16px;font-weight:900">我们的产品</div><div class="spacer"></div><button class="btn mini primary" data-act="prodNew">＋ 发布</button></div>
-<div class="chips">${cats.map(c=>`<button class="cchip ${S.prodCat===c?'on':''}" data-act="pcat" data-id="${c}">${catIcon(c)}${c}</button>`).join('')}</div>
+function productsHTML(){const list=S.products.filter(x=>S.prodCat==='全部'||x.category===S.prodCat);const c=S.prodCat||'全部';
+return `<div class="row" style="margin:4px 0 8px"><div style="font-size:16px;font-weight:900">我们的产品</div><div class="spacer"></div><button class="fbtn ${c!=='全部'?'on':''}" data-act="fopen" data-id="prod" aria-label="按分区筛选"><i></i><svg viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"/></svg></button><button class="btn mini primary" data-act="prodNew" style="height:38px">＋ 发布</button></div>
+<div class="row" style="margin:0 0 9px 4px"><button class="fopt ${c!=='全部'?'on':''}" data-act="fopen" data-id="prod" style="padding:5px 12px;font-size:12px">${catIcon(c)}${c==='全部'?'全部分区':esc(c)} ▾</button><span style="font-size:11.5px;color:var(--dim);margin-left:8px">${list.length} 个</span></div>
 ${list.length?`<div class="grid">${list.map(prodCard).join('')}</div>`:'<div class="empty glass" style="border-radius:18px">这个分区还没有产品</div>'}`}
 
 function userRow(u){const r=rankOf(u.username,u.role),st=u.status||'approved',mu=!!(u.muted_until&&new Date(u.muted_until)>new Date()),can=myRank()>r&&u.id!==S.user.id;
@@ -671,17 +744,19 @@ if(isOwner()){if(u.role==='admin')b.push(`<button class="btn mini" data-act="uro
 acts=b.join('')}
 const inv=u.invite_code?`<b style="color:var(--txt)">${esc(u.invite_code)}</b>${CFG.INVITES.indexOf(u.invite_code)>-1?' <span style="color:#0f8a4d;font-weight:800">✓ 有效</span>':' <span style="color:#b57400;font-weight:800">⚠ 未登记</span>'}`:'<span style="color:#b57400;font-weight:800">未填写</span>';
 const real=realNameOf(u.id);
+const devs=(S.devices||[]).filter(d=>d.user_id===u.id);
+const devHTML=`<div style="margin-top:5px"><div>登录设备：${devs.length?`<b>${devs.length} 台</b>${devs.some(d=>d.banned)?` <span class="dbn" style="color:#d61f4e;font-weight:800">已封 ${devs.filter(d=>d.banned).length}</span>`:''}`:'<span style="color:var(--dim)">暂无记录</span>'}</div>${devs.length?`<div class="devlist">${devs.map(d=>`<div class="devrow ${d.banned?'off':''}"><span class="dico">${d.platform==='web'?'🌐':'📱'}</span><div class="dinfo"><b>${esc(d.device_name||(d.platform==='web'?'网页浏览器':'Android 设备'))}${d.platform==='web'?' · 网页':' · App '+esc(d.app_version||'')}</b><span>机器码 <code>${esc(shortCode(d.device_code))}</code> · 最近 ${esc(ago(d.last_seen))}${d.banned?' · 已封禁':''}</span></div>${can?`<button class="btn mini ${d.banned?'':'danger'}" data-act="${d.banned?'dunban':'dban'}" data-id="${d.id}" style="padding:4px 9px;font-size:11px">${d.banned?'解封':'封禁'}</button>`:''}</div>`).join('')}</div>`:''}</div>`;
 return `<div class="urow" style="${st==='deleted'?'opacity:.5':''}">${avaHTML(u.username,u.avatar,'sm')}
 <div class="uinfo"><b>${esc(u.username)}${r===3?'<span class="ustat s-author">作者</span>':''}${u.role==='owner'?'<span class="ustat s-owner">站主</span>':u.role==='admin'?'<span class="ustat s-admin">管理员</span>':''}<span class="ustat s-${st}">${lb}</span>${mu?'<span class="ustat s-pending">禁言中</span>':''}</b>
 <div>实名：${real?`<b style="color:#5b4bc4">${esc(real)}</b>`:'<span style="color:#b57400;font-weight:800">未填写</span>'}</div>
-<div>注册：${fmt(u.created_at)}</div><div>邀请码：${inv}</div><div class="uacts">${acts}</div></div></div>`}
+<div>注册：${fmt(u.created_at)}</div><div>邀请码：${inv}</div>${devHTML}<div class="uacts">${acts}</div></div></div>`}
 
 function userListHTML(){const q=S.adminQ.trim().toLowerCase();const l=S.users.filter(u=>!q||String(u.username||'').toLowerCase().indexOf(q)>-1||String((S.realNames[u.id]||'')).toLowerCase().indexOf(q)>-1);
 l.sort((a,b)=>{const pa=(a.status||'approved')==='pending'?0:1,pb=(b.status||'approved')==='pending'?0:1;if(pa!==pb)return pa-pb;return String(b.created_at||'').localeCompare(String(a.created_at||''))});
 return l.length?l.map(userRow).join(''):'<div class="empty" style="padding:26px;font-size:13px">没有匹配的账号</div>'}
 
 function adminHTML(){return `<div class="row" style="margin:4px 0 10px"><div style="font-size:16px;font-weight:900">管理后台</div><div class="spacer"></div><span style="font-size:12px;color:var(--dim)">共 ${S.users.length} 个 · 待审核 ${S.users.filter(u=>(u.status||'approved')==='pending').length}</span></div>
-<input data-role="adminq" placeholder="搜索用户名 / 实名…" value="${esc(S.adminQ)}" style="margin-bottom:12px">
+<div class="searchbar" style="margin-bottom:12px"><span>🔍</span><input data-role="adminq" placeholder="搜索用户名 / 实名…" value="${esc(S.adminQ)}"></div>
 <div id="ulist">${userListHTML()}</div>`}
 
 function profileBody(u,isMe){const ps=visiblePosts().filter(p=>p.author_id===u.id&&(!p.anonymous||isMe));
@@ -800,8 +875,8 @@ ${isReal?'<div class="hint" style="text-align:left;margin:0 0 10px">只有管理
 </form></div></div>`}
 
 function renderModal(){const m=$('#modal');
-if(S.compose)m.innerHTML=composerHTML();else if(S.view)m.innerHTML=viewHTML();else if(S.prodForm)m.innerHTML=prodFormHTML();else if(S.prodView)m.innerHTML=prodDetailSafe();else if(S.mini)m.innerHTML=miniHTML();else m.innerHTML='';
-document.body.classList.toggle('lock',!!(S.compose||S.view||S.prodForm||S.prodView||S.mini))}
+if(S.filterOpen)m.innerHTML=filterSheetHTML();else if(S.compose)m.innerHTML=composerHTML();else if(S.view)m.innerHTML=viewHTML();else if(S.prodForm)m.innerHTML=prodFormHTML();else if(S.prodView)m.innerHTML=prodDetailSafe();else if(S.mini)m.innerHTML=miniHTML();else m.innerHTML='';
+document.body.classList.toggle('lock',!!(S.filterOpen||S.compose||S.view||S.prodForm||S.prodView||S.mini))}
 function prodDetailSafe(){try{return prodViewHTML()}catch(e){return''}}
 
 function headerHTML(){const back=(S.page==='admin'||S.page==='user');
@@ -817,6 +892,7 @@ S._lastPage=S.page;S._painted=true;
 const body=S.page==='products'?productsHTML():S.page==='chat'?chatHTML():S.page==='admin'?adminHTML():S.page==='user'?userPageHTML():S.page==='me'?meHTML():feedHTML();
 const hideNav=(S.page==='chat'&&!!S.chat);
 a.innerHTML=headerHTML()+`<main class="wrap2 ${changed?'pgin':''}" style="${hideNav?'padding-bottom:22px':''}">${isMuted()?'<div class="notice">你正在被禁言，暂时不能发帖和评论。</div>':''}${body}</main>`+navHTML()+(S.tree?treeHTML():'');
+if(changed){const pg=a.querySelector('main.pgin');if(pg)setTimeout(()=>pg.classList.remove('pgin'),1200)}
 if(S.tree)bindTreeSwipe();
 document.body.classList.toggle('lock',!!(S.compose||S.view||S.prodForm||S.prodView||S.mini||S.tree));
 renderModal();
@@ -842,7 +918,7 @@ if(act==='back'){S.page='me';S.userPage=null;render();return}
 if(act==='logout'){await api.signOut();S.user=null;S.posts=[];S.products=[];S.users=[];S.profiles={};S.people=[];S.msgs=[];S.chat=null;S.view=null;S.compose=null;S.prodForm=null;S.prodView=null;S.mini=null;S.tree=false;S.treeWishes=[];S.treeAdd=false;S.treeView=null;S.page='feed';render();return}
 if(act==='refresh'){try{const m=await api.me();if(m){S.user=m;if(m.status==='approved'){await loadPosts();await loadProducts();await loadMsgs();if(myRank()>=2)S.pending=await api.countPending()}}render();toast('已刷新')}catch(e){toast(e.message)}return}
 if(act==='go'){S.page=id;
- if(id==='admin'&&myRank()>=2){try{S.users=await api.listUsers();S.pending=S.users.filter(u=>(u.status||'approved')==='pending').length;if(myRank()>=2)S.realNames=await api.listRealNames()}catch(e){toast(e.message)}}
+ if(id==='admin'&&myRank()>=2){try{S.users=await api.listUsers();S.pending=S.users.filter(u=>(u.status||'approved')==='pending').length;if(myRank()>=2)S.realNames=await api.listRealNames();S.devices=await api.listDevices()}catch(e){toast(e.message)}}
  if(id==='chat'){await loadMsgs()}
  render();return}
 if(act==='compose'){if(isMuted())return toast('正在禁言中，不能发帖');S.compose={id:null};renderModal();return}
@@ -852,12 +928,17 @@ if(act==='prodNew'){S.prodForm=true;renderModal();return}
 if(act==='openProdD'){S.prodView=id;renderModal();return}
 if(act==='pcat'){S.prodCat=id;render();return}
 if(act==='ffilter'){S.feedFilter=id;render();return}
+if(act==='fopen'){S.filterOpen=id;renderModal();return}
+if(act==='fclose'){S.filterOpen=null;renderModal();return}
+if(act==='fset'){if(!S.filterOpen)return;if(S.filterOpen==='feed')S.feedFilter=id;else S.prodCat=id;S.filterOpen=null;render();return}
+if(act==='fqclear'){S.feedQ='';render();return}
+if(act==='fclear'){S.feedFilter='全部';S.feedQ='';render();return}
 if(act==='treeOpen'){openTree(S.user.id,S.user.username);return}
 if(act==='treeUser'){const p=(S.people||[]).find(x=>x.id===id);openTree(id,p?p.username:'同学');return}
 if(act==='treePick'){S.treePick=true;render();return}
 if(act==='treePickClose'){S.treePick=false;render();return}
 if(act==='treeTo'){openTree(id,t.dataset.name||'同学');return}
-if(act==='treeClose'){S.tree=false;S.treeAdd=false;S.treeView=null;S.treePick=false;S.treeShot=false;S.treeLock=false;render();return}
+if(act==='treeClose'){closeTree();return}
 if(act==='treeAdd'){S.treeAdd=true;render();return}
 if(act==='treeAddClose'){S.treeAdd=false;render();return}
 if(act==='treeOrn'){S.treeOrn=id;render();return}
@@ -890,6 +971,11 @@ if(act==='chatBack'){S.chat=null;render();return}
 if(act==='miniRename'){S.mini={kind:'rename',value:S.user.username};renderModal();return}
 if(act==='miniBio'){S.mini={kind:'bio',value:S.user.bio||''};renderModal();return}
 if(act==='realInfo'){S.mini={kind:'real',value:S.user.real_name||''};renderModal();return}
+if(act==='dban'||act==='dunban'){
+ if(!isAdmin())return toast('权限不足');
+ const wantBan=act==='dban';
+ try{const ok=await api.setDeviceBanned(id,wantBan);if(!ok)return toast('操作失败（补丁 10 跑了吗）');
+  S.devices=await api.listDevices();const bx=$('#ulist');if(bx)bx.innerHTML=userListHTML();toast(wantBan?'已封禁这台设备，对方下次启动会被踢下线':'已解封这台设备')}catch(e){toast(e.message)}return}
 if(act==='uroleon'||act==='uroleoff'){if(!isOwner())return toast('只有站长能发放管理员');
  try{await api.setRole(id,act==='uroleon'?'admin':'user');S.users=await api.listUsers();const bx=$('#ulist');if(bx)bx.innerHTML=userListHTML();toast(act==='uroleon'?'已设为管理员':'已取消管理员')}catch(e){toast(e.message)}return}
 if(['uok','uno','uban','umute','uunmute','udel'].indexOf(act)>-1){
@@ -937,7 +1023,8 @@ if(k==='login'||k==='register'){
  busy();
  try{if(k==='register')await api.signUp(u,p,inv,rn);else await api.signIn(u,p);
   S.user=await api.me();if(!S.user)throw new Error('登录状态异常');
-  if(S.user.status==='approved'&&myRank()>0){await loadPosts();await loadProducts();await loadMsgs();if(myRank()>=2)S.pending=await api.countPending()}
+  S.bannedMsg='';
+  if(S.user.status==='approved'&&myRank()>0){if(await api.reportDevice()){S.page='feed';render();return toast(S.bannedMsg||'这台设备已被封禁')}await loadPosts();await loadProducts();await loadMsgs();if(myRank()>=2)S.pending=await api.countPending()}
   S.page='feed';render()}catch(e){toast(e.message)}
  done();return}
 if(k==='msg'){const b=f.body.value.trim();if(!b)return;busy();
@@ -1002,18 +1089,21 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){
  if(S.treePick){S.treePick=false;render();return}
  if(S.treeAdd){S.treeAdd=false;render();return}
  if(S.treeView){S.treeView=null;render();return}
- if(S.tree){S.tree=false;render();return}
+ if(S.tree){closeTree();return}
  if(S.compose||S.view||S.prodForm||S.prodView||S.mini){S.compose=null;S.view=null;S.prodForm=null;S.prodView=null;S.mini=null;renderModal()}}});
 
 (async function boot(){
  render();
  try{const m=await api.me();
-  if(m){S.user=m;
-   if(m.status==='approved'&&myRank()>0){await loadPosts();await loadProducts();await loadMsgs();if(myRank()>=2)S.pending=await api.countPending()}}
+  if(m){S.user=m;S.bannedMsg='';
+   if(m.status==='approved'&&myRank()>0){if(await api.reportDevice()){S.user=null}
+    else{await loadPosts();await loadProducts();await loadMsgs();if(myRank()>=2)S.pending=await api.countPending()}}}
  }catch(e){}
  render();
  setInterval(async()=>{
   if(!S.user||myRank()===0)return;
+  // 每 15 秒顺手查一下这台设备有没有被管理员封禁
+  if(await api.deviceBanned()){S.bannedMsg='这台设备已被管理员封禁，换一台设备或联系管理员';try{await api.signOut()}catch(e){};S.user=null;S.posts=[];S.msgs=[];S.chat=null;S.tree=false;S.filterOpen=null;render();toast(S.bannedMsg);return}
   // 先记一份「有没有真的变」，没变就不重绘：否则列表每 15 秒重新播一遍入场动画
   const before=[S.msgs.length,(S.msgs[0]||{}).id,S.pending,S.posts.length].join('|');
   await refreshPending();
@@ -1022,7 +1112,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){
   if(before===after)return;
   const tag=document.activeElement&&document.activeElement.tagName;
   const typing=(tag==='INPUT'||tag==='TEXTAREA');
-  const modalOpen=!!(S.compose||S.view||S.prodForm||S.prodView||S.mini||S.tree);
+  const modalOpen=!!(S.filterOpen||S.compose||S.view||S.prodForm||S.prodView||S.mini||S.tree);
   if(!typing&&!modalOpen){render()}
  },15000);
 })();
