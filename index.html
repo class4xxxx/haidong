@@ -289,7 +289,8 @@ input:disabled{opacity:.65;background:#eef1f4}
 .tree.shot .ttop,.tree.shot .thero,.tree.shot .tfoot{display:none}
 .tree.shot .tstage{position:absolute;inset:0;display:grid;place-items:center}
 .tree.shot .tbox{position:relative;left:auto;top:auto;transform:none;width:min(96%,440px)}
-.shotTip{position:absolute;left:50%;top:calc(16px + env(safe-area-inset-top));transform:translateX(-50%);z-index:9;padding:7px 15px;border-radius:999px;background:rgba(10,12,26,.62);color:#fff;font-size:11.5px;font-weight:700;animation:tfade .4s}
+.shotTip{position:absolute;left:50%;top:calc(16px + env(safe-area-inset-top));transform:translateX(-50%);z-index:9;padding:7px 15px;border-radius:999px;background:rgba(10,12,26,.62);color:#fff;font-size:11.5px;font-weight:700;animation:tfade .4s,shotTipHide .5s 2.3s forwards}
+@keyframes shotTipHide{to{opacity:0;visibility:hidden}}
 @media(min-width:700px){.grid{grid-template-columns:repeat(3,1fr)}}
 
 /* ===== 跨年摩天轮 2.0：按参考视频的完整流程（开轮 / 挑样子 / 装扮 / 送祝福 / 邀请） ===== */
@@ -308,7 +309,7 @@ input:disabled{opacity:.65;background:#eef1f4}
 .wtab{font-size:11px;color:rgba(214,216,242,.72);padding:3px 8px;cursor:pointer;font-weight:600;text-align:center}
 .wtab.on{color:#FFF6E4;font-weight:900;font-size:12px}
 .wtab.on::after{content:'';display:block;width:4px;height:4px;border-radius:50%;background:#FFC94A;margin:3px auto 0}
-.shotBrand{position:absolute;right:18px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:10;color:rgba(255,255,255,.94);font-size:12px;font-weight:800;text-shadow:0 2px 6px rgba(0,0,0,.6);pointer-events:none;letter-spacing:.01em}
+.shotBrand{position:absolute;right:16px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:10;color:#fff;font-size:12.5px;font-weight:800;text-shadow:0 2px 6px rgba(0,0,0,.6);pointer-events:none;letter-spacing:.01em;background:rgba(0,0,0,.4);border-radius:999px;padding:5px 10px;backdrop-filter:blur(4px)}
 .tfoot{width:100%}
 /* 挑样子全屏页 */
 .wpick{position:fixed;inset:0;z-index:96;background:linear-gradient(180deg,#0A123E 0%,#12265E 46%,#0B1740 100%);display:flex;flex-direction:column}
@@ -541,6 +542,88 @@ input:disabled{opacity:.65;background:#eef1f4}
 body.has-dlbar{padding-top:var(--dlbar-h)}
 body.has-dlbar .thead{top:var(--dlbar-h)}
 @media (max-width:340px){.dlbar{gap:7px;padding-left:10px;padding-right:9px}.dlbar-txt{font-size:11.5px}.dlbar-btn{height:28px;padding:0 10px;font-size:11.5px}}
+
+/* ===== 管理员顶部提醒：无边框悬浮 HUD 故障动画（参考 99999 MW 核心反应堆功率） ===== */
+.remHudLayer{position:fixed;left:0;right:0;top:0;z-index:130;padding:calc(env(safe-area-inset-top) + 10px) 14px 0;pointer-events:none;display:none}
+.remHudLayer.show{display:block}
+.remHudLayer::before{content:"";position:absolute;left:0;right:0;top:0;height:185px;background:linear-gradient(180deg,rgba(0,0,0,.82) 0%,rgba(0,0,0,.46) 52%,rgba(0,0,0,0) 100%);pointer-events:none;opacity:var(--scrim,1)}
+.remHud{position:relative;z-index:1;width:100%;max-width:520px;margin:0 auto;color:#fff;font-family:"Bahnschrift","Segoe UI",system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;will-change:transform,opacity}
+.remHud.off{visibility:hidden;opacity:0}
+.remHudTop{display:flex;align-items:center;gap:5px;white-space:nowrap;overflow:hidden;color:#fff;font-weight:900;font-size:clamp(15px,4.6vw,19px);line-height:1.15;letter-spacing:.02em;text-shadow:0 2px 0 rgba(0,0,0,.88),0 0 4px rgba(0,0,0,.92),0 0 14px rgba(0,0,0,.55);will-change:transform,opacity,clip-path}
+.remHudHead{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.remHudIco{font-style:normal;font-size:1.05em;line-height:1;display:inline-block;flex:none}
+.remHudRule{height:2px;margin-top:4px;position:relative;background:linear-gradient(90deg,var(--rc,#FF3B30) 0%,var(--rc,#FF3B30) 74%,rgba(255,255,255,0) 100%);box-shadow:0 0 7px var(--rc,#FF3B30),0 0 2px var(--rc,#FF3B30);transform-origin:left center;will-change:transform,opacity}
+.remHudRule::after{content:"";position:absolute;right:0;top:0;width:7px;height:1.5px;background:var(--rc,#FF3B30);opacity:.7;box-shadow:0 0 5px var(--rc,#FF3B30)}
+.remHudBody{display:flex;align-items:stretch;gap:6px;margin-top:3px;min-height:36px}
+.remHudCursor{flex:none;width:6px;position:relative;display:block;min-height:26px}
+.remHudCursor::before{content:"";position:absolute;left:1.5px;top:1px;bottom:1px;width:3px;border-radius:1px;background:var(--rc,#FF3B30);box-shadow:0 0 5px var(--rc,#FF3B30),0 0 14px var(--rc,#FF3B30),0 0 26px var(--rc,#FF3B30)}
+.remHudTextWrap{position:relative;flex:0 1 auto;min-width:0;max-width:calc(100% - 56px)}
+.remHudTxt{position:relative;z-index:2;margin:0;white-space:nowrap;font-family:"Arial Black","Bahnschrift","DIN Alternate","Impact","PingFang SC","Microsoft YaHei",sans-serif;font-weight:900;font-size:var(--fs,48px);line-height:1.02;letter-spacing:-.035em;color:var(--rc,#FF3B30);text-shadow:var(--gx,0px) 0 rgba(255,255,255,.28),calc(var(--gx,0px) * -1) 0 rgba(0,0,0,.55),0 2px 0 rgba(0,0,0,.88),0 3px 6px rgba(0,0,0,.7),0 0 12px var(--rc,#FF3B30),0 0 26px var(--rc,#FF3B30);will-change:transform}
+.remHudTxt.wrap{white-space:normal;word-break:break-word;letter-spacing:0;line-height:1.14}
+.remHudSlice{position:absolute;left:0;top:0;width:100%;z-index:3;margin:0;pointer-events:none;white-space:nowrap;font-family:"Arial Black","Bahnschrift","DIN Alternate","Impact","PingFang SC","Microsoft YaHei",sans-serif;font-weight:900;font-size:var(--fs,48px);line-height:1.02;letter-spacing:-.035em;color:var(--rc,#FF3B30);text-shadow:0 0 8px var(--rc,#FF3B30);clip-path:inset(var(--st,0%) 0 calc(100% - var(--sb,0%)) 0);transform:translateX(var(--sx,0px));display:none}
+.remHudSlice.wrap{white-space:normal;word-break:break-word;letter-spacing:0}
+.remHudUnit{flex:none;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;line-height:1;padding:0 0 2px 1px;will-change:transform,opacity}
+.remHudSlashes{font-style:italic;font-weight:900;font-size:clamp(13px,4.1vw,17px);line-height:.82;letter-spacing:-2.5px;color:var(--rc,#FF3B30);text-shadow:0 0 8px var(--rc,#FF3B30),0 1px 0 rgba(0,0,0,.7);white-space:nowrap}
+.remHudMsg{font-style:italic;font-weight:900;font-size:clamp(16px,5.1vw,21px);line-height:1.02;letter-spacing:-.04em;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.8),0 0 4px rgba(0,0,0,.8)}
+.remHudCap{margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:clamp(7.5px,2.35vw,9.5px);font-weight:700;letter-spacing:.15em;color:#D7D7D7;text-shadow:0 1px 0 rgba(0,0,0,.88),0 0 4px rgba(0,0,0,.75);will-change:transform,opacity}
+
+/* 发提醒弹窗 */
+.remEditorLayer{position:fixed;inset:0;z-index:140;display:none;align-items:center;justify-content:center;padding:16px}
+.remEditorLayer.on{display:flex}
+.remModalMask{position:absolute;inset:0;background:rgba(3,6,10,.72);backdrop-filter:blur(3px)}
+.remModal{position:relative;width:min(100%,430px);max-height:calc(100vh - 32px);overflow:auto;box-sizing:border-box;background:#090C10;border:1px solid var(--rc,#FF3B30);border-radius:18px;padding:16px;color:#fff;box-shadow:0 24px 70px rgba(0,0,0,.7),0 0 30px rgba(0,0,0,.5);animation:remModalIn .24s cubic-bezier(.2,.85,.25,1)}
+@keyframes remModalIn{from{opacity:0;transform:scale(.94) translateY(-8px)}to{opacity:1;transform:none}}
+.remModalHead{display:flex;align-items:flex-start;gap:10px}
+.remModalHead b{display:block;font-size:17px;font-weight:900;letter-spacing:.06em}
+.remModalHead small{display:block;font-size:11px;color:#9FB3C8;margin-top:4px;line-height:1.5}
+.remX{margin-left:auto;width:28px;height:28px;border-radius:50%;border:0;background:#1a222d;color:#cbd6e2;font-size:12px;cursor:pointer;flex:none}
+.remLab{display:block;font-size:11.5px;font-weight:700;color:#D7E2EE;margin:12px 0 6px}
+.remInput{width:100%;box-sizing:border-box;background:#121820;border:1px solid #243040;border-radius:10px;color:#fff;font:inherit;font-size:14px;font-weight:700;padding:9px 11px;outline:none;resize:vertical;min-height:58px}
+.remInput:focus{border-color:var(--rc,#FF3B30)}
+.remCount{text-align:right;font-size:10px;color:#65778A;margin-top:4px}
+.remQuick{display:flex;gap:6px;overflow-x:auto;padding:2px 0 4px;scrollbar-width:none}
+.remQuick::-webkit-scrollbar,.remColors::-webkit-scrollbar{display:none}
+.remQuickBtn{flex:none;border:1px solid #263345;background:#141C26;color:#fff;border-radius:999px;padding:6px 10px;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit}
+.remQuickBtn.on{border-color:var(--rc,#FF3B30);background:rgba(255,255,255,.08)}
+.remColors{display:flex;align-items:flex-start;gap:9px;overflow-x:auto;padding:2px 0 4px;scrollbar-width:none}
+.remColorBtn{flex:none;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;color:#8194A8;font-size:9.5px;cursor:pointer;font-family:inherit;padding:0}
+.remColorBtn i{display:block;width:28px;height:28px;border-radius:50%;border:1px solid rgba(255,255,255,.25)}
+.remColorBtn.on i{border:3px solid #fff}
+.remColorBtn.on{color:#fff}
+.remPickWrap{flex:none;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:9.5px;color:#8194A8;cursor:pointer}
+.remPickWrap input{width:30px;height:28px;padding:0;border:0;background:none;cursor:pointer}
+.remHexRow{display:flex;align-items:center;gap:8px;font-size:10.5px;color:#9FB3C8;margin-top:8px}
+.remHex{width:92px;box-sizing:border-box;background:#121820;border:1px solid #2B3B4E;border-radius:8px;color:#fff;font-family:ui-monospace,monospace;font-size:12px;padding:6px 8px;outline:none}
+.remPreview{margin-top:2px;padding:2px 0 2px;overflow:hidden}
+.remPrevTop{font-size:15px;font-weight:900;color:#fff;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 2px 0 rgba(0,0,0,.85)}
+.remPrevRule{height:2px;margin-top:4px;background:linear-gradient(90deg,var(--rc,#FF3B30) 0%,var(--rc,#FF3B30) 74%,rgba(255,255,255,0) 100%);box-shadow:0 0 6px var(--rc,#FF3B30)}
+.remPrevBody{display:flex;align-items:stretch;gap:5px;margin-top:3px;min-height:30px}
+.remPrevCursor{flex:none;width:3px;border-radius:1px;background:var(--rc,#FF3B30);box-shadow:0 0 8px var(--rc,#FF3B30),0 0 16px var(--rc,#FF3B30)}
+.remPrevMain{min-width:0;font-family:"Arial Black","Bahnschrift","Impact","PingFang SC","Microsoft YaHei",sans-serif;font-size:clamp(24px,8vw,34px);line-height:1.05;font-weight:900;letter-spacing:-.03em;word-break:break-word;text-shadow:0 2px 0 rgba(0,0,0,.85),0 0 14px var(--rc,#FF3B30)}
+.remPrevUnit{display:flex;flex-direction:column;justify-content:flex-end;line-height:1;margin-left:auto;padding-left:4px;font-style:italic;font-weight:900}
+.remPrevUnit b{color:var(--rc,#FF3B30);font-size:14px;letter-spacing:-2px;line-height:.85;text-shadow:0 0 6px var(--rc,#FF3B30)}
+.remPrevUnit span{color:#fff;font-size:17px;line-height:1.02}
+.remPrevCap{margin-top:2px;font-family:ui-monospace,monospace;font-size:8px;letter-spacing:.14em;color:#cfcfcf}
+.remModalActs{display:flex;gap:10px;margin-top:16px}
+.remBtn{flex:1;height:44px;border:0;border-radius:12px;font:inherit;font-size:13.5px;font-weight:800;cursor:pointer}
+.remBtn.ghost{background:#18212C;color:#CBD6E2;flex:.7}
+.remBtn.go{flex:1.4;background:var(--rc,#FF3B30);color:#fff}
+.remBtn.go:disabled{opacity:.55;cursor:default}
+
+/* 管理后台：生效中的提醒 */
+.adminRemBox{border-radius:16px;padding:12px;margin:4px 0 12px}
+.adminRemHead{display:flex;align-items:center;gap:6px;font-size:13.5px;font-weight:900}
+.adminRemHead small{margin-left:auto;color:var(--dim);font-size:10px;font-weight:600}
+.adminRemBadge{background:#ffe7ee;color:#d61f4e;border-radius:999px;padding:1px 7px;font-size:11px;font-weight:900}
+.adminRemHint{font-size:10.5px;color:var(--dim);line-height:1.55;margin-top:4px}
+.adminRemEmpty{font-size:11.5px;color:var(--dim);margin-top:8px}
+.adminRemErr{font-size:11.5px;color:#d61f4e;font-weight:700;margin-top:8px;line-height:1.5}
+.adminRemRow{display:flex;align-items:flex-start;gap:8px;background:rgba(15,20,25,.055);border-radius:10px;padding:8px 9px;margin-top:6px}
+.adminRemRow>i{flex:none;width:9px;height:9px;border-radius:50%;margin-top:4px}
+.adminRemTxt{flex:1;min-width:0}
+.adminRemTxt b{display:block;font-size:12px;line-height:1.45;color:#22303c;word-break:break-word}
+.adminRemTxt small{display:block;font-size:10px;color:var(--dim);margin-top:2px}
+.adminRemRow .btn{flex:none;padding:5px 9px;font-size:11px}
 </style>
 </head>
 <body>
@@ -823,11 +906,40 @@ async serverStats(){const t0=performance.now();const{data,error}=await sb.rpc('h
 /** 全局开关（假装入侵等）；读不到返回 null */
 async getFlag(k){try{const r=await sb.rpc('hd_get_flag',{p_key:k});if(r.error)return null;return r.data===true}catch(e){return null}},
 async setFlag(k,v){try{const r=await sb.rpc('hd_set_flag',{p_key:k,p_enabled:!!v});if(r.error){toast(/forbidden/i.test(r.error.message||'')?'只有管理员/站主能切换':(r.error.message||'切换失败'));return false}return true}catch(e){return false}},
+/** 管理员/站长顶部提醒（补丁 15） */
+async listMyReminders(uid){
+ const msg=e=>/admin_reminders|does not exist|schema cache|42P01|could not find the table/i.test(String((e&&(e.message||e.code))||''))?'提醒功能还没启用：请先在 Supabase 执行 海东内网-补丁15.sql':(e.message||'加载提醒失败');
+ try{
+  const{data,error}=await sb.from('admin_reminders').select('*').eq('user_id',uid).eq('active',true).order('created_at',{ascending:false}).limit(30);
+  if(error)throw new Error(msg(error));
+  return data||[];
+ }catch(e){throw new Error(msg(e))}
+},
+async listActiveReminders(){
+ const msg=e=>/admin_reminders|does not exist|schema cache|42P01|could not find the table/i.test(String((e&&(e.message||e.code))||''))?'提醒功能还没启用：请先在 Supabase 执行 海东内网-补丁15.sql':(e.message||'加载提醒失败');
+ try{
+  const{data,error}=await sb.from('admin_reminders').select('*').eq('active',true).order('created_at',{ascending:false}).limit(120);
+  if(error)throw new Error(msg(error));
+  return data||[];
+ }catch(e){throw new Error(msg(e))}
+},
+async addReminder(userId,content,color){
+ const me=S.user||{};
+ const msg=e=>/admin_reminders|does not exist|schema cache|42P01|could not find the table/i.test(String((e&&(e.message||e.code))||''))?'提醒功能还没启用：请先在 Supabase 执行 海东内网-补丁15.sql':(/row-level security|permission|denied/i.test(String(e&&e.message||''))?'只有管理员 / 站主能发提醒（RLS 拒绝）':(e.message||'发送提醒失败'));
+ const{data,error}=await sb.from('admin_reminders').insert({user_id:userId,admin_id:me.id,admin_name:me.username||'管理员',content:String(content||'').trim().slice(0,120)||'请规范发言',color:remNormColor(color),active:true}).select().single();
+ if(error)throw new Error(msg(error));
+ return data;
+},
+async cancelReminder(id){
+ const msg=e=>/admin_reminders|does not exist|schema cache|42P01|could not find the table/i.test(String((e&&(e.message||e.code))||''))?'提醒功能还没启用：请先在 Supabase 执行 海东内网-补丁15.sql':(/row-level security|permission|denied/i.test(String(e&&e.message||''))?'只有管理员 / 站主能取消提醒（RLS 拒绝）':(e.message||'取消提醒失败'));
+ const{error}=await sb.from('admin_reminders').update({active:false}).eq('id',id);
+ if(error)throw new Error(msg(error));
+},
 /** 用 DoH 解析服务器 IP（浏览器自己查不了 DNS） */
 async resolveIp(host){for(const u of ['https://dns.google/resolve?name='+encodeURIComponent(host)+'&type=A','https://cloudflare-dns.com/dns-query?name='+encodeURIComponent(host)+'&type=A']){try{const r=await fetch(u,{headers:{Accept:'application/json'}});const j=await r.json();const a=(j.Answer||[]).filter(x=>x.type===1&&x.data).map(x=>x.data);if(a.length)return a[0]}catch(e){}}return''}
 };
 
-const S={user:null,page:'feed',tab:'login',posts:[],profiles:{},people:[],realNames:{},products:[],users:[],msgs:[],chat:null,userPage:null,compose:null,prodForm:null,prodView:null,view:null,comments:[],adminQ:'',prodCat:'全部',pending:0,mini:null,feedQ:'',feedFilter:'全部',tree:false,treeWishes:[],treeAdd:false,treeOrn:'santa',treeBody:'',treeView:null,treeOwnerId:'',treeOwnerName:'',treePick:false,treeScene:'ice',treeShot:false,treeLock:false,_treeIn:false,filterOpen:null,devices:[],devicesLoaded:false,bannedMsg:'',hack:false};
+const S={user:null,page:'feed',tab:'login',posts:[],profiles:{},people:[],realNames:{},products:[],users:[],msgs:[],chat:null,userPage:null,compose:null,prodForm:null,prodView:null,view:null,comments:[],adminQ:'',prodCat:'全部',pending:0,mini:null,feedQ:'',feedFilter:'全部',tree:false,treeWishes:[],treeAdd:false,treeOrn:'santa',treeBody:'',treeView:null,treeOwnerId:'',treeOwnerName:'',treePick:false,treeScene:'ice',treeShot:false,treeLock:false,_treeIn:false,filterOpen:null,devices:[],devicesLoaded:false,bannedMsg:'',hack:false,adminReminders:[],adminRemErr:'',remQueue:[],remPlaying:null,remSeen:{},remTarget:null,remDraftContent:'请规范发言',remDraftColor:'#FF3B30',remSaving:false,_remPoll:false,_remVis:false};
 const TITLES={'7891king':[{t:'♛ 站主',s:'owner'},{t:'管理员',s:'admin'},{t:'作者',s:'author'},{t:'SSSVIP',s:'svip'}],'骆真权':[{t:'管理员',s:'admin'}],'8045':[{t:'老乐',s:'admin'}],'带土':[{t:'农村人',s:'admin'}],'丁涛':[{t:'玻璃纤维',s:'admin'}],'谭力玮':[{t:'管理员',s:'admin'}],'xujingfeng00':[{t:'实名制上网第一人',s:'svip'}]};
 
 /* ===== 登录设备 / 机器码（网页端按浏览器指纹算机器码：清缓存、换账号都不变） ===== */
@@ -851,12 +963,29 @@ function rankOf(n,r){if(!n)return 1;const role=r||roleOf(n);
  return 1}
 const myRank=()=>{if(!S.user)return 0;if(S.user.status==='banned'||S.user.status==='deleted')return 0;return rankOf(S.user.username,S.user.role)};
 const isAdmin=()=>myRank()>=2;
+/* ===== 管理员顶部提醒：颜色 / 文案 / 队列 / HUD ===== */
+const REM_COLOR_PRESETS=[['#FF3B30','警示红'],['#FF7A00','警示橙'],['#FFD60A','亮黄'],['#39FF14','荧光绿'],['#00E5FF','科技青'],['#FF2D95','品红'],['#FFFFFF','纯白']];
+const REM_HEX_RE=/^#[0-9A-Fa-f]{6}$/;
+function remNormColor(c){c=String(c||'').trim();return REM_HEX_RE.test(c)?c.toUpperCase():'#FF3B30'}
+function remFullText(r){
+ const c=String((r&&r.content)||'').trim()||'请规范发言';
+ if(c.indexOf('管理员')===0)return c;
+ return '管理员'+String((r&&r.admin_name)||'管理员')+'提醒你'+c;
+}
+function remParts(r){
+ const raw=String((r&&r.content)||'').trim()||'请规范发言';
+ const admin=String((r&&r.admin_name)||'管理员').trim()||'管理员';
+ const head=raw.indexOf('管理员')===0?'管理员提醒':('管理员'+admin+'提醒你');
+ return {head,main:raw};
+}
+function remColorText(hex){const c=remNormColor(hex);return (c==='#FFD60A'||c==='#FFFFFF')?'#000':'#fff'}
+
 const isOwner=()=>!!(S.user&&(S.user.role==='owner'||S.user.username==='7891king'));
 const isMuted=()=>!!(S.user&&S.user.muted_until&&new Date(S.user.muted_until)>new Date());
 const avatarOf=id=>(S.profiles[id]&&S.profiles[id].avatar)||'';
 const realNameOf=id=>{if(myRank()<2)return'';return(S.realNames&&S.realNames[id])||''};
 function avaHTML(n,u,c,act,id){const h=hue(n);const inner=u?'<img src="'+esc(u)+'">':esc(String(n||'?').slice(0,1));
- const open=act?' data-act="openUser" data-id="'+esc(id||'')+'" style="cursor:pointer"':'';
+ const open=act?' data-act="'+(act==='remind'?'remind':'openUser')+'" data-id="'+esc(id||'')+'" style="cursor:pointer"':'';
  return '<div class="ava '+(c||'')+'" style="--h:'+h+'"'+open+'>'+inner+'</div>'}
 function badgesHTML(n,r,lim){let l=TITLES[n];const role=r||roleOf(n);
  if(role==='user')l=(l||[]).filter(b=>b.s!=='admin');
@@ -964,7 +1093,8 @@ const pop=S._like===p.id&&liked;
 const lock=p.internal?'<i class="bd bd-lock">仅内部</i>':'';
 const hide=hideAuthorOf(p),shown=hide?'匿名同学':p.author_name;
 const mine=p.author_id===S.user.id;const anon=p.anonymous?`<i class="anon ${(!hide&&mine)?'mine':''}">${(!hide&&mine)?'我匿名的':'匿名'}</i>`:'';
-return `<article class="post" style="animation-delay:${Math.min(i*.04,.3)}s">${authorHTML(p,'','open')}
+const canRem=isAdmin()&&!hide&&p.author_id!==S.user.id;
+return `<article class="post" ${canRem?`data-act="remind" data-id="${esc(p.author_id)}"`:''} style="animation-delay:${Math.min(i*.04,.3)}s;${canRem?'cursor:pointer':''}">${authorHTML(p,'',canRem?'remind':'open')}
 <div class="pc"><div class="prow"><b ${hide?'':'data-act="openUser" data-id="'+esc(p.author_id)+'"'} style="cursor:${hide?'default':'pointer'}">${esc(shown)}${anon}${hide?'':badgesHTML(p.author_name)}${lock}</b><time>· ${ago(p.created_at)}</time>${p.pinned?'<span class="bd bd-owner" style="margin-left:auto">置顶</span>':''}</div>
 ${p.title?`<div class="ptitle">${nl(p.title)}</div>`:''}${p.body?`<div class="ptext">${nl(p.body)}</div>`:''}${mediaHTML(p)}
 <div class="pacts"><button class="act ${liked?'on':''} ${pop?'pop':''}" data-act="like" data-id="${p.id}">${pop?SPARKS:''}<svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-9.2A4.1 4.1 0 0 1 12 7a4.1 4.1 0 0 1 7 3.8C19 15.6 12 20 12 20z"/></svg>${p.likes.length||''}</button>
@@ -1270,7 +1400,7 @@ async function openTree(ownerId,ownerName){
  S.treeOwnerId=uid;
  S.treeOwnerName=ownerName||(uid===me.id?me.username:'同学');
  S.tree=true;S.treeAdd=false;S.treeView=null;S.treeBody='';S.treePick=false;S.treeShot=false;S.treeLock=false;S._treeIn=true;
- S.treeUI=null;S.treeBless=null;S.treeInvited=false;S.wheelNo='';
+ S.treeUI=null;S.treeBless=null;S.treeInvited=false;S.wheelPendingOpen=false;S.wheelSaving=false;S.wheelNo='';
  S.treeWheel=localWheel(uid);
  S.treeWishes=localTree().filter(w=>(w.owner_id||w.author_id)===uid);
  render();
@@ -1310,7 +1440,8 @@ async function inviteWheel(){
  }catch(e){
   try{await navigator.clipboard.writeText(text);toast('邀请文案已复制，去微信发给朋友吧～');}catch(_){window.prompt('复制这段邀请发给朋友：',text);}
  }
- render();
+ // 参考视频：分享回来后弹出「发出去了吗？再喊一位朋友来坐」
+ if(S.tree){S.treeUI='invited';S._popAnim=true;render();}
 }
 function findWheelByNo(raw){
  const q=String(raw||'').trim().replace(/^@/,'').toLowerCase();
@@ -1322,23 +1453,37 @@ function findWheelByNo(raw){
  S.treeUI=null;S.wheelNo='';openTree(hit.id,hit.username||'同学');
 }
 async function treeNameSubmit(){
+ if(S.wheelSaving)return;
  const el=document.getElementById('wNameInput');
  const nick=String((el&&el.value)||S.wheelName||'').trim().slice(0,12);
  if(!nick)return toast('先起个昵称吧');
- const cfg={...wheelCfg(),opened:true,nick};
- S.treeUI='opened';S.treeInvited=false;S._popAnim=true;S._openFlash=true;S._wishAnim=true;
+ const pending=!!S.wheelPendingOpen;
+ const d=S.wheelDraft||{style:wheelCfg().style,scene:wheelCfg().scene,hub:wheelCfg().hub};
+ S.wheelSaving=true;render();
+ // 参考视频里的「正在保存…」停顿
+ await new Promise(r=>setTimeout(r,950));
+ const base=wheelCfg();
+ const cfg=pending?{...base,style:d.style|0,scene:d.scene|0,hub:d.hub|0,opened:true,nick}:{...base,nick};
+ S.wheelSaving=false;S.wheelPendingOpen=false;
+ S.treeUI=pending?'opened':null;S.treeInvited=false;S._popAnim=pending;S._openFlash=pending;S._wishAnim=pending;
  const p=setWheelCfg(cfg,S.treeOwnerId||(S.user&&S.user.id));
  render();
  const ok=await p;
- if(!ok)toast('开好啦！但云端没同步上，请先在数据库执行补丁14');
+ if(!ok)toast(pending?'开好啦！但云端没同步上，请先在数据库执行补丁14':'昵称已保存，但云端没同步上，请先在数据库执行补丁14');
 }
-function treePickerOpen(){
+function treePickerOpen(pendingOpen){
  const cfg=wheelCfg();
  S.wheelDraft={style:cfg.style|0,scene:cfg.scene|0,hub:cfg.hub|0};
+ S.wheelPendingOpen=!!pendingOpen;S.wheelSaving=false;
  S.pickerTab=0;S.treeUI='picker';S._pickerAnim=true;render();
 }
 async function treePickerConfirm(){
  const d=S.wheelDraft||{style:0,scene:2,hub:5};
+ if(S.wheelPendingOpen){
+  // 参考视频：挑样子 ->「就开这座」-> 昵称底栏「让朋友认出你」->「正在保存…」-> 开好啦
+  S.wheelName=wheelCfg().nick||'';
+  S.treeUI='name';S._sheetAnim=true;render();return;
+ }
  const cfg={...wheelCfg(),style:d.style|0,scene:d.scene|0,hub:d.hub|0};
  S.treeUI=null;
  const p=setWheelCfg(cfg,S.treeOwnerId||(S.user&&S.user.id));
@@ -1447,12 +1592,13 @@ function treeHTML(){
 
  /* ---- 让朋友认出你 ---- */
  if(ui==='name'){
-  const nm=S.wheelName||cfg.nick||me.username||'';
-  overlays+=`<div class="tmask" data-act="treeSheetClose"></div>
+  const nm=S.wheelName||cfg.nick||'';
+  const sav=!!S.wheelSaving;
+  overlays+=`<div class="tmask" ${sav?'':'data-act="treeSheetClose"'}></div>
   <div class="tsheet cream ${sheetAnim?'anim':''} wname" data-stop="1">
    <h3>让朋友认出你</h3><div class="sub">开之前设个昵称，朋友才认得出是你的摩天轮</div>
-   <input id="wNameInput" data-role="wname" value="${esc(nm)}" placeholder="朋友平时怎么叫你？" maxlength="12" autocomplete="off">
-   <button id="wNameGo" class="wbtn red ${String(nm).trim()?'':'dis'}" data-act="treeNameSubmit" style="width:100%">就这样，继续</button>
+   <input id="wNameInput" data-role="wname" value="${esc(nm)}" placeholder="朋友平时怎么叫你？" maxlength="12" autocomplete="off" ${sav?'disabled':''}>
+   <button id="wNameGo" class="wbtn red ${(String(nm).trim()&&!sav)?'':'dis'}" data-act="treeNameSubmit" style="width:100%">${sav?'正在保存…':'就这样，继续'}</button>
   </div>`;
  }
 
@@ -1471,7 +1617,24 @@ function treeHTML(){
      <button class="wbtn red" data-act="treeInvite">邀请朋友来坐</button>
      <button class="wbtn white" data-act="treeSaveImg">保存图片</button>
     </div>
-    ${S.treeInvited?`<button class="again" data-act="treeInvite">发出去了吗？再喊一位</button>`:''}
+   </div>
+  </div>`;
+ }
+
+ /* ---- 发出去了吗？（参考视频：分享回来后的弹窗） ---- */
+ if(ui==='invited'){
+  const pop=S._popAnim?1:0;S._popAnim=0;
+  overlays+=`<div class="wopened-wrap ${pop?'anim':''}">
+   <div data-act="treeInviteClose" style="position:absolute;inset:0"></div>
+   <div class="wopened ${pop?'anim':''}" style="z-index:1">
+    <div class="masc">💌</div>
+    <button class="x" data-act="treeInviteClose">✕</button>
+    <h3>发出去了吗？</h3>
+    <p>再喊一位朋友来坐</p>
+    <div class="wrow2">
+     <button class="wbtn red" data-act="treeInvite">再发给一位好友</button>
+     <button class="wbtn white" data-act="treeSaveImg">保存图片</button>
+    </div>
    </div>
   </div>`;
  }
@@ -1559,19 +1722,36 @@ else b.push(`<button class="btn mini danger" data-act="udel" data-id="${u.id}">�
 if(isOwner()){if(u.role==='admin')b.push(`<button class="btn mini" data-act="uroleoff" data-id="${u.id}">取消管理员</button>`);else if(!isOwnerRow)b.push(`<button class="btn mini primary" data-act="uroleon" data-id="${u.id}">设为管理员</button>`)}
 acts=b.join('')}
 const inv=u.invite_code?`<b style="color:var(--txt)">${esc(u.invite_code)}</b>${CFG.INVITES.indexOf(u.invite_code)>-1?' <span style="color:#0f8a4d;font-weight:800">✓ 有效</span>':' <span style="color:#b57400;font-weight:800">⚠ 未登记</span>'}`:'<span style="color:#b57400;font-weight:800">未填写</span>';
+const remBtn=(isAdmin()&&u.id!==S.user.id)?`<button class="btn mini" data-act="remind" data-id="${u.id}" style="border:1px solid #ffd280;background:#fff7e6;color:#8a4b00">📢 发提醒</button>`:'';
 const real=realNameOf(u.id);
 const devs=(S.devices||[]).filter(d=>d.user_id===u.id);
 const devHTML=`<div style="margin-top:5px"><div>登录设备：${devs.length?`<b>${devs.length} 台</b>${devs.some(d=>d.banned)?` <span class="dbn" style="color:#d61f4e;font-weight:800">已封 ${devs.filter(d=>d.banned).length}</span>`:''}`:'<span style="color:var(--dim)">暂无记录</span>'}</div>${devs.length?`<div class="devlist">${devs.map(d=>`<div class="devrow ${d.banned?'off':''}"><span class="dico">${d.platform==='web'?'🌐':'📱'}</span><div class="dinfo"><b>${esc(d.device_name||(d.platform==='web'?'网页浏览器':'Android 设备'))}${d.platform==='web'?' · 网页':' · App '+esc(d.app_version||'')}</b><span>机器码 <code>${esc(shortCode(d.device_code))}</code> · 最近 ${esc(ago(d.last_seen))}${d.banned?' · 已封禁':''}</span></div>${can?`<button class="btn mini ${d.banned?'':'danger'}" data-act="${d.banned?'dunban':'dban'}" data-id="${esc(d.device_code)}" style="padding:4px 9px;font-size:11px">${d.banned?'解封':'封禁'}</button>`:''}</div>`).join('')}</div>`:''}</div>`;
-return `<div class="urow" style="${st==='deleted'?'opacity:.5':''}">${avaHTML(u.username,u.avatar,'sm')}
+return `<div class="urow" style="${st==='deleted'?'opacity:.5':''}">${avaHTML(u.username,u.avatar,'sm',u.id!==S.user.id?'remind':'',u.id)}
 <div class="uinfo"><b>${esc(u.username)}${r===3?'<span class="ustat s-author">作者</span>':''}${u.role==='owner'?'<span class="ustat s-owner">站主</span>':u.role==='admin'?'<span class="ustat s-admin">管理员</span>':''}<span class="ustat s-${st}">${lb}</span>${mu?'<span class="ustat s-pending">禁言中</span>':''}</b>
 <div>实名：${real?`<b style="color:#5b4bc4">${esc(real)}</b>`:'<span style="color:#b57400;font-weight:800">未填写</span>'}</div>
-<div>注册：${fmt(u.created_at)}</div><div>邀请码：${inv}</div>${devHTML}<div class="uacts">${acts}</div></div></div>`}
+<div>注册：${fmt(u.created_at)}</div><div>邀请码：${inv}</div>${devHTML}<div class="uacts">${acts}${remBtn}</div></div></div>`}
 
 function userListHTML(){const q=S.adminQ.trim().toLowerCase();const l=S.users.filter(u=>!q||String(u.username||'').toLowerCase().indexOf(q)>-1||String((S.realNames[u.id]||'')).toLowerCase().indexOf(q)>-1);
 l.sort((a,b)=>{const pa=(a.status||'approved')==='pending'?0:1,pb=(b.status||'approved')==='pending'?0:1;if(pa!==pb)return pa-pb;return String(b.created_at||'').localeCompare(String(a.created_at||''))});
 return l.length?l.map(userRow).join(''):'<div class="empty" style="padding:26px;font-size:13px">没有匹配的账号</div>'}
 
+function adminRemHTML(){
+ const list=S.adminReminders||[];
+ let body='';
+ if(S.adminRemErr)body=`<div class="adminRemErr">${esc(S.adminRemErr)}</div>`;
+ else if(!list.length)body=`<div class="adminRemEmpty">暂无生效中的提醒</div>`;
+ else body=list.map(r=>{
+  const u=(S.users||[]).find(x=>x.id===r.user_id)||(S.people||[]).find(x=>x.id===r.user_id)||S.profiles[r.user_id];
+  const nm=u?u.username:'用户';
+  const c=remNormColor(r.color);
+  return `<div class="adminRemRow"><i style="background:${c}"></i><div class="adminRemTxt"><b>${esc(nm)} · ${esc(remFullText(r))}</b><small>由 ${esc(r.admin_name||'管理员')} 发出 · ${fmt(r.created_at)}</small></div><button class="btn mini danger" data-act="remCancel" data-id="${esc(r.id)}">取消提醒</button></div>`;
+ }).join('');
+ return `<div class="adminRemHead"><b>📢 生效中的提醒</b>${list.length?`<span class="adminRemBadge">${list.length}</span>`:''}<span class="spacer"></span><small>每 3 秒自动同步</small></div>
+ <div class="adminRemHint">点下面用户的头像 / 卡片或「📢 发提醒」即可发送。被提醒用户每次打开 App / 网站都会弹出顶部 HUD 动画并自动消失，取消前一直有效。</div>${body}`;
+}
+function refreshAdminRemListDom(){const b=$('#adminRemBox');if(b)b.innerHTML=adminRemHTML()}
 function adminHTML(){return `<div class="row" style="margin:4px 0 10px"><div style="font-size:16px;font-weight:900">管理后台</div><div class="spacer"></div><span style="font-size:12px;color:var(--dim)">共 ${S.users.length} 个 · 待审核 ${S.users.filter(u=>(u.status||'approved')==='pending').length}</span></div>
+<div id="adminRemBox" class="glass adminRemBox">${adminRemHTML()}</div>
 <div class="searchbar" style="margin-bottom:12px"><span>🔍</span><input data-role="adminq" placeholder="搜索用户名 / 实名…" value="${esc(S.adminQ)}"></div>
 <div id="ulist">${userListHTML()}</div>`}
 
@@ -1588,7 +1768,8 @@ function profileBody(u,isMe){const ps=visiblePosts().filter(p=>p.author_id===u.i
  ${real?`<div style="margin-top:9px"><span class="real">实名 · ${esc(real)}</span></div>`:''}
  <div style="font-size:11.5px;color:var(--dim);margin-top:9px">注册于 ${fmt(u.created_at)}${isMuted()&&isMe?' · 已被禁言':''}</div>
  <div class="stats"><div class="stat"><b>${ps.length}</b><span>发帖</span></div><div class="stat"><b>${likes}</b><span>获赞</span></div><div class="stat"><b>${rk===3?'作者':rk===2?'管理员':'成员'}</b><span>身份</span></div></div>
- ${isMe?'':`<button class="btn primary" style="width:100%;margin-top:14px" data-act="chatWith" data-id="${u.id}">发私聊</button>`}
+ ${isMe?'':`<button class="btn primary" style="width:100%;margin-top:14px" data-act="chatWith" data-id="${u.id}">发私聊</button>
+ <button class="btn" style="width:100%;margin-top:8px;background:#fff7e6;color:#8a4b00;border:1px solid #ffd280" data-act="remind" data-id="${u.id}">📢 发顶部提醒</button>`}
  <button class="btn" style="width:100%;margin-top:8px" data-act="treeUser" data-id="${u.id}">🎡 ${isMe?'去我的跨年摩天轮':`去 TA 的跨年摩天轮`}</button>
  </div>
  <div class="row" style="margin:6px 0 8px 4px"><div style="font-size:14.5px;font-weight:900">${isMe?'我发的帖':esc(u.username)+' 发的帖'}</div><div class="spacer"></div><span style="font-size:11.5px;color:var(--dim)">${ps.length} 条</span></div>
@@ -1912,14 +2093,25 @@ document.addEventListener('click',async ev=>{
 const t=ev.target.closest('[data-act]');if(!t)return;
 const act=t.dataset.act,id=t.dataset.id;
 if(t.classList.contains('mask')&&ev.target.closest('[data-stop]'))return;
+if(act==='remind'){openReminderEditor(id);return}
+if(act==='remClose'){closeReminderEditor();return}
+if(act==='remQuick'){S.remDraftContent=t.dataset.val||'请规范发言';const inp=document.getElementById('remContentInput');if(inp)inp.value=S.remDraftContent;updateRemEditorPreview();return}
+if(act==='remColor'){S.remDraftColor=remNormColor(t.dataset.color);updateRemEditorPreview();return}
+if(act==='remSend'){await submitReminder();return}
+if(act==='remCancel'){
+ try{await api.cancelReminder(id);S.adminReminders=(S.adminReminders||[]).filter(r=>r.id!==id);refreshAdminRemListDom();
+  if(S.remPlaying&&S.remPlaying.id===id){clearTimeout(S._remTimer);S.remPlaying=null;hideRemHud();playNextRem()}
+  toast('已取消提醒')}catch(e){toast((e&&e.message)||'取消提醒失败')}
+ return}
 if(act==='tab'){S.tab=id;render();return}
 if(act==='chatPickImg'){const fi=$('#chatFile');if(fi)fi.click();return}
 if(act==='chatImg'){window.open(t.dataset.url,'_blank','noopener');return}
 if(act==='back'){S.page='me';S.userPage=null;render();return}
-if(act==='logout'){await api.signOut();S.user=null;S.posts=[];S.products=[];S.users=[];S.profiles={};S.people=[];S.msgs=[];S.chat=null;S.view=null;S.compose=null;S.prodForm=null;S.prodView=null;S.mini=null;S.tree=false;S.treeWishes=[];S.treeAdd=false;S.treeView=null;S.page='feed';render();return}
+if(act==='logout'){await api.signOut();S.user=null;S.posts=[];S.products=[];S.users=[];S.profiles={};S.people=[];S.msgs=[];S.chat=null;S.view=null;S.compose=null;S.prodForm=null;S.prodView=null;S.mini=null;S.tree=false;S.treeWishes=[];S.treeAdd=false;S.treeView=null;S.page='feed';clearTimeout(S._remTimer);S.remPlaying=null;S.remQueue=[];S.remSeen={};S.adminReminders=[];S.adminRemErr='';hideRemHud();closeReminderEditor();render();return}
 if(act==='refresh'){try{const m=await api.me();if(m){S.user=m;if(m.status==='approved'){await loadPosts();await loadProducts();await loadMsgs();if(myRank()>=2)S.pending=await api.countPending()}}render();toast('已刷新')}catch(e){toast(e.message)}return}
 if(act==='go'){S.page=id;
- if(id==='admin'&&myRank()>=2){try{S.users=await api.listUsers();S.pending=S.users.filter(u=>(u.status||'approved')==='pending').length;if(myRank()>=2)S.realNames=await api.listRealNames();S.devices=await api.listDevices()}catch(e){toast(e.message)}}
+ if(id==='admin'&&myRank()>=2){try{S.users=await api.listUsers();S.pending=S.users.filter(u=>(u.status||'approved')==='pending').length;if(myRank()>=2)S.realNames=await api.listRealNames();S.devices=await api.listDevices()}catch(e){toast(e.message)}
+  try{S.adminReminders=await api.listActiveReminders();S.adminRemErr=''}catch(e){S.adminRemErr=e.message||'加载提醒失败'}}
  if(id==='chat'){await loadMsgs()}
  render();return}
 if(act==='hackToggle'){if(myRank()<2)return toast('权限不足');const want=!S.hack;if(t.disabled)return;t.disabled=true;const ok=await api.setFlag('fake_intrusion',want);t.disabled=false;if(!ok)return;S.hack=want;applyHack();if(S.page==='server')render();toast(want?'假装入侵已开启：所有人打开都是乱码':'已关闭假装入侵');return}
@@ -1943,11 +2135,13 @@ if(act==='treePicker'){treePickerOpen();return}
 if(act==='treeOpenAsk'){
  const owner=S.treeOwnerId||S.user.id;
  if(owner!==S.user.id){S.treeBless={id:owner,name:S.treeOwnerName||'同学'};S.treeOrn='star';S.treeBody='';S.treeUI=null;S.treeAdd=true;render();return}
- S.wheelName=(wheelCfg().nick||S.user.username||'');S.treeUI='name';S._sheetAnim=true;render();return}
-if(act==='treeNameSubmit'){treeNameSubmit();return}
-if(act==='treeOpenClose'){S.treeUI=null;render();return}
+ // 参考视频：点「开我的跨年摩天轮」先进入「挑一座摩天轮」
+ treePickerOpen(true);return}
+if(act==='treeNameSubmit'){await treeNameSubmit();return}
+if(act==='treeOpenClose'){S.treeUI=null;S.treeInvited=false;render();return}
+if(act==='treeInviteClose'){S.treeUI=null;S.treeInvited=false;render();return}
 if(act==='treeInvite'){await inviteWheel();return}
-if(act==='treeSaveImg'){S.treeUI=null;S.treeView=null;S.treeAdd=false;S.treeLock=false;S.treeShot=true;render();return}
+if(act==='treeSaveImg'){S.treeUI=null;S.treeView=null;S.treeAdd=false;S.treeLock=false;S.treeShot=true;render();toast('已进入截屏模式，直接截屏保存即可，右下角自带署名');return}
 if(act==='treeRemind'){
  if(S.treeOwnerId!==S.user.id){toast('这是同学的摩天轮');return}
  const cfg={...wheelCfg(),remind:!wheelCfg().remind};setWheelCfg(cfg,S.treeOwnerId);render();
@@ -2032,7 +2226,10 @@ if(role==='adminq'){S.adminQ=ev.target.value;const b=$('#ulist');if(b)b.innerHTM
 if(role==='feedq'){S.feedQ=ev.target.value;const b=$('#feedlist');if(b)b.innerHTML=feedListHTML();return}
 if(role==='treebody'){S.treeBody=ev.target.value;return}
 if(role==='wname'){S.wheelName=ev.target.value;const b=$('#wNameGo');if(b)b.classList.toggle('dis',!ev.target.value.trim());return}
-if(role==='wno'){S.wheelNo=ev.target.value;return}});
+if(role==='wno'){S.wheelNo=ev.target.value;return}
+if(role==='remContent'){S.remDraftContent=String(ev.target.value||'').slice(0,120);updateRemEditorPreview();return}
+if(role==='remHex'){S.remDraftColor=String(ev.target.value||'').toUpperCase().slice(0,7);updateRemEditorPreview();return}
+if(role==='remColorPick'){S.remDraftColor=remNormColor(ev.target.value);updateRemEditorPreview();return}});
 
 document.addEventListener('change',async ev=>{const i=ev.target;
 if(i.id==='chatFile'){const f=i.files&&i.files[0];i.value='';if(!f)return;
@@ -2133,6 +2330,310 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){
  if(S.tree){closeTree();return}
  if(S.compose||S.view||S.prodForm||S.prodView||S.mini){S.compose=null;S.view=null;S.prodForm=null;S.prodView=null;S.mini=null;renderModal()}}});
 
+/* ===== 管理员顶部提醒：HUD 播放 / 实时轮询 / 编辑弹窗 ===== */
+function remHudLayerEl(){
+ let el=document.getElementById('remHudLayer');
+ if(!el){el=document.createElement('div');el.id='remHudLayer';el.className='remHudLayer';document.body.appendChild(el)}
+ return el;
+}
+function remScramble(text,p){
+ const chars=Array.from(text),shown=Math.floor(chars.length*p),pool='0123456789#%&@';
+ let out='';
+ for(let i=0;i<chars.length;i++){
+  const ch=chars[i];
+  if(i<shown||/\s/.test(ch))out+=ch;else out+=pool[Math.floor(Math.random()*pool.length)];
+ }
+ return out;
+}
+function remStopHudFx(){
+ clearInterval(S._remRoll);clearInterval(S._remJit);cancelAnimationFrame(S._remRaf);
+ S._remRoll=0;S._remJit=0;S._remRaf=0;
+}
+function showRemHud(r){
+ remStopHudFx();
+ const color=remNormColor(r.color),parts=remParts(r);
+ const id6=String(r.id||'000001').replace(/-/g,'').slice(0,6).toUpperCase();
+ const layer=remHudLayerEl();
+ layer.innerHTML=`<div class="remHud" id="remHudBox" style="--rc:${color}">
+  <div class="remHudTop" id="remHudTop"><i class="remHudIco">☢</i><span class="remHudHead" id="remHudHead">${esc(parts.head)}</span></div>
+  <div class="remHudRule" id="remHudRule1"></div>
+  <div class="remHudBody">
+   <i class="remHudCursor" id="remHudCursor"></i>
+   <div class="remHudTextWrap" id="remHudWrap">
+    <div class="remHudTxt" id="remHudTxt">${esc(parts.main)}</div>
+    <div class="remHudSlice" id="remHudSliceA" aria-hidden="true">${esc(parts.main)}</div>
+    <div class="remHudSlice" id="remHudSliceB" aria-hidden="true">${esc(parts.main)}</div>
+    <div class="remHudSlice" id="remHudSliceC" aria-hidden="true">${esc(parts.main)}</div>
+   </div>
+   <div class="remHudUnit" id="remHudUnit"><b class="remHudSlashes">///</b><span class="remHudMsg">MSG</span></div>
+  </div>
+  <div class="remHudRule" id="remHudRule2"></div>
+  <div class="remHudCap" id="remHudCap">HAIDONG INTRANET · ADMIN NOTICE · NO.${id6}</div>
+ </div>`;
+ layer.classList.add('show');
+ layer.style.setProperty('--scrim','1');
+ const box=document.getElementById('remHudBox'),wrap=document.getElementById('remHudWrap'),txt=document.getElementById('remHudTxt');
+ const sliceEls=['remHudSliceA','remHudSliceB','remHudSliceC'].map(id=>document.getElementById(id));
+ const top=document.getElementById('remHudTop'),rule1=document.getElementById('remHudRule1'),rule2=document.getElementById('remHudRule2'),cursor=document.getElementById('remHudCursor'),unit=document.getElementById('remHudUnit'),cap=document.getElementById('remHudCap');
+ // 按文案长度选字号；太长则换行，保证 120 字也能完整显示
+ const n=Array.from(parts.main).length,compact=n<=14;
+ let fs;
+ if(n<=4)fs=52;else if(n===5)fs=48;else if(compact)fs=Math.max(17,Math.min(44,Math.floor(255/n)));else if(n<=24)fs=18;else if(n<=48)fs=16;else fs=14;
+ wrap.style.setProperty('--fs',fs+'px');
+ if(!compact){
+  txt.classList.add('wrap');
+  sliceEls.forEach(el=>el&&el.classList.add('wrap'));
+ }else{
+  let cur=fs;
+  const avail=Math.max(120,box.clientWidth-6-42-12);
+  while(cur>16&&txt.scrollWidth>avail){cur--;wrap.style.setProperty('--fs',cur+'px');}
+ }
+ const t0=performance.now();
+ let burstUntil=0,nextBurst=760,steady2=false,lastScramble='';
+ const tick=()=>{
+  if(document.getElementById('remHudBox')!==box)return;
+  const t=performance.now()-t0;
+  let hidden=false,headA=1,headSx=0,headClip='',ruleA=1,ruleScale=1,cursorA=1,mainA=1,unitA=1,capA=1,boxX=0,gx=0,scrambleP=-1,sliceOn=false,strong=false;
+  if(t<110){
+   // 启动：只有横线和光标闪
+   headA=Math.random()<.45?.9:0;ruleA=Math.random()<.22?.3:1;ruleScale=.72+Math.random()*.28;cursorA=Math.random()<.72?1:.25;mainA=0;unitA=0;capA=0;
+  }else if(t<620){
+   // 解码入场：乱码从左往右还原
+   const p=Math.min(1,(t-110)/510);
+   scrambleP=Math.min(1,p*1.08);headA=Math.random()<.16?.55:1;headSx=Math.random()<.24?(Math.random()-.5)*9:0;headClip=Math.random()<.25?`inset(${Math.random()*35|0}% 0 ${Math.random()*35|0}% 0)`:'';
+   sliceOn=true;strong=true;mainA=1;cursorA=Math.random()<.08?.35:1;unitA=p>.8?1:0;capA=p>.85?1:0;gx=(Math.random()-.5)*12;
+  }else if(t<3080){
+   // 稳定展示：随机短暂横向撕裂
+   if(t>nextBurst&&t>=burstUntil){burstUntil=t+75+Math.random()*85;nextBurst=burstUntil+340+Math.random()*430;}
+   if(t<burstUntil){
+    const burst=true;sliceOn=true;strong=true;headA=Math.random()<.3?.7:1;headSx=(Math.random()-.5)*16;headClip=Math.random()<.3?`inset(${Math.random()*30|0}% 0 ${Math.random()*30|0}% 0)`:'';ruleA=Math.random()<.2?.55:1;boxX=(Math.random()-.5)*5;gx=(Math.random()-.5)*10;
+   }else if(Math.random()<.07){sliceOn=true;strong=false;headSx=(Math.random()-.5)*3;gx=(Math.random()-.5)*3;}
+   cursorA=Math.random()<.04?.45:1;mainA=1;unitA=1;capA=1;
+  }else if(t<3520){
+   // 碎裂熄灭：标题先没，字被横向撕开，随后只剩横线/光标，最后全灭
+   const p=Math.min(1,(t-3080)/440);
+   headA=p<.15?1:0;ruleA=Math.random()<.35?.15:1;ruleScale=p<.4?1:Math.max(0,(1-p)*1.3);cursorA=Math.random()<.5?1:.15;
+   mainA=p<.35?1:(p<.8?(Math.random()<.55?.75:0):0);
+   unitA=p<.35?1:(Math.random()<.3?.5:0);capA=0;
+   sliceOn=p<.85;strong=true;boxX=(Math.random()-.5)*7;gx=(Math.random()-.5)*14;
+  }else if(t<3890){
+   hidden=true;
+  }else if(t<4080){
+   // 光标重启
+   headA=0;mainA=0;unitA=0;capA=0;ruleA=Math.random()<.8?1:.2;ruleScale=.35;cursorA=Math.random()<.85?1:.25;
+  }else if(t<4580){
+   const p=Math.min(1,(t-4080)/500);
+   scrambleP=Math.min(1,p*1.08);headA=Math.random()<.2?.7:1;headSx=Math.random()<.2?(Math.random()-.5)*7:0;
+   sliceOn=true;strong=true;mainA=1;cursorA=1;unitA=p>.8?1:0;capA=p>.85?1:0;gx=(Math.random()-.5)*10;
+  }else{
+   if(!steady2){steady2=true;burstUntil=0;nextBurst=t+300+Math.random()*260;}
+   if(t>nextBurst&&t>=burstUntil){burstUntil=t+75+Math.random()*80;nextBurst=burstUntil+380+Math.random()*420;}
+   if(t<burstUntil){sliceOn=true;strong=true;headSx=(Math.random()-.5)*12;headA=Math.random()<.25?.75:1;boxX=(Math.random()-.5)*4;gx=(Math.random()-.5)*8;}
+   mainA=1;unitA=1;capA=1;cursorA=Math.random()<.05?.5:1;
+  }
+  if(hidden){box.classList.add('off');layer.style.setProperty('--scrim','0');return;}
+  box.classList.remove('off');layer.style.setProperty('--scrim','1');
+  box.style.transform=boxX?`translateX(${boxX.toFixed(1)}px)`:'';
+  top.style.opacity=headA;
+  top.style.transform=headSx?`translateX(${headSx.toFixed(1)}px)`:'';
+  top.style.clipPath=headClip||'';
+  rule1.style.opacity=ruleA;rule2.style.opacity=ruleA;rule1.style.transform=ruleScale!==1?`scaleX(${ruleScale.toFixed(3)})`:'';
+  cursor.style.opacity=cursorA;wrap.style.opacity=mainA;unit.style.opacity=unitA;cap.style.opacity=capA;
+  txt.style.setProperty('--gx',gx?gx.toFixed(1)+'px':'0px');
+  let curText=parts.main;
+  if(scrambleP>=0){
+   curText=remScramble(parts.main,scrambleP);
+   lastScramble=scrambleP<1?curText:'';
+   if(txt.textContent!==curText)txt.textContent=curText;
+  }else if(txt.textContent!==parts.main){txt.textContent=parts.main;}
+  if(sliceOn){
+   sliceEls.forEach((el,i)=>{
+    if(!el)return;
+    let st,sb,sx,op;
+    if(i===0){st=4+Math.random()*22;sb=st+8+Math.random()*16;sx=(Math.random()-.5)*(strong?30:12);op=.76+Math.random()*.24;}
+    else if(i===1){st=42+Math.random()*24;sb=Math.min(94,st+10+Math.random()*20);sx=(Math.random()-.5)*(strong?30:12);op=.72+Math.random()*.28;}
+    else{st=0;sb=100;sx=(Math.random()-.5)*(strong?10:4);op=strong?.35:.18;}
+    el.style.display='block';
+    el.style.setProperty('--st',st.toFixed(1)+'%');
+    el.style.setProperty('--sb',sb.toFixed(1)+'%');
+    el.style.setProperty('--sx',sx.toFixed(1)+'px');
+    el.style.opacity=op.toFixed(2);
+    if(el.textContent!==curText)el.textContent=curText;
+   });
+  }else{
+   sliceEls.forEach(el=>{if(el)el.style.display='none';});
+  }
+ };
+ tick();
+ S._remJit=setInterval(tick,45);
+}
+function hideRemHud(){
+ remStopHudFx();
+ const layer=document.getElementById('remHudLayer');
+ if(layer){
+  layer.classList.remove('show');
+  setTimeout(()=>{if(!S.remPlaying&&layer)layer.innerHTML=''},360);
+ }
+}
+function playNextRem(){
+ const q=S.remQueue||[];
+ if(!q.length){S.remPlaying=null;return}
+ const next=q.shift();S.remPlaying=next;
+ showRemHud(next);
+ clearTimeout(S._remTimer);
+ // 弹出 -> 停留约 5 秒 -> 自动消失；管理员取消前，每次打开/回到前台都会重播
+ S._remTimer=setTimeout(()=>{
+  if(S.remPlaying&&S.remPlaying.id===next.id){
+   S.remPlaying=null;hideRemHud();
+   setTimeout(()=>{if(!S.remPlaying)playNextRem()},380);
+  }
+ },5200);
+}
+function syncRemQueue(list){
+ const active=list||[];
+ const ids=new Set(active.map(r=>r.id));
+ S.remQueue=(S.remQueue||[]).filter(r=>ids.has(r.id));
+ if(S.remPlaying&&!ids.has(S.remPlaying.id)){
+  clearTimeout(S._remTimer);S.remPlaying=null;hideRemHud();
+ }
+ const known=new Set(Object.keys(S.remSeen||{}));
+ if(S.remPlaying)known.add(S.remPlaying.id);
+ (S.remQueue||[]).forEach(r=>known.add(r.id));
+ const incoming=active.filter(r=>!known.has(r.id));
+ incoming.forEach(r=>{S.remSeen[r.id]=1;S.remQueue.push(r)});
+ if(!S.remPlaying)playNextRem();
+}
+async function remPollOnce(){
+ const me=S.user;
+ if(!me||myRank()<1){
+  if(S.remPlaying||(S.remQueue&&S.remQueue.length)){
+   clearTimeout(S._remTimer);S.remPlaying=null;S.remQueue=[];hideRemHud();
+  }
+  return;
+ }
+ let list;
+ try{list=await api.listMyReminders(me.id)}catch(e){return}
+ if(!S.user||S.user.id!==me.id)return;
+ syncRemQueue(list);
+}
+async function remReplayAll(){
+ const me=S.user;if(!me)return;
+ clearTimeout(S._remTimer);
+ S.remPlaying=null;S.remQueue=[];S.remSeen={};
+ hideRemHud();
+ await remPollOnce();
+}
+async function remAdminPoll(){
+ if(S.page!=='admin'||!S.user||myRank()<2)return;
+ try{
+  S.adminReminders=await api.listActiveReminders();S.adminRemErr='';
+  refreshAdminRemListDom();
+ }catch(e){
+  S.adminRemErr=e.message||'加载提醒失败';refreshAdminRemListDom();
+ }
+}
+function startReminderEngine(){
+ if(S._remPoll)return;
+ S._remPoll=true;
+ setInterval(remPollOnce,2000);
+ setInterval(remAdminPoll,3000);
+ if(!S._remVis){
+  S._remVis=true;
+  document.addEventListener('visibilitychange',()=>{
+   if(!document.hidden&&S.user)remReplayAll();
+  });
+ }
+ remPollOnce();
+}
+
+/* ---- 发提醒弹窗 ---- */
+function remEditorLayerEl(){
+ let el=document.getElementById('remEditorLayer');
+ if(!el){el=document.createElement('div');el.id='remEditorLayer';el.className='remEditorLayer';document.body.appendChild(el)}
+ return el;
+}
+function openReminderEditor(uid){
+ const me=S.user;if(!me)return;
+ if(myRank()<2)return toast('只有管理员 / 站主能发提醒');
+ if(uid===me.id)return toast('不能提醒自己');
+ const u=(S.users||[]).find(x=>x.id===uid)||(S.people||[]).find(x=>x.id===uid)||S.profiles[uid];
+ if(!u)return toast('没找到这个人的资料');
+ S.remTarget={id:u.id,username:u.username};
+ S.remDraftContent='请规范发言';S.remDraftColor='#FF3B30';S.remSaving=false;
+ renderReminderEditor();
+}
+function closeReminderEditor(){
+ if(S.remSaving)return;
+ S.remTarget=null;
+ const el=document.getElementById('remEditorLayer');
+ if(el){el.classList.remove('on');el.innerHTML=''}
+}
+function updateRemEditorPreview(){
+ const color=remNormColor(S.remDraftColor);
+ const me=S.user||{};
+ const parts=remParts({admin_name:me.username,content:S.remDraftContent});
+ const pv=document.getElementById('remPrevBox');if(pv)pv.style.setProperty('--rc',color);
+ const pt=document.getElementById('remPrevTop');if(pt)pt.textContent='☢ '+parts.head;
+ const pm=document.getElementById('remPrevMain');if(pm){pm.textContent=parts.main;pm.style.color=color;pm.style.fontSize=Array.from(parts.main).length>12?'22px':''}
+ const cnt=document.getElementById('remCount');if(cnt)cnt.textContent=String((S.remDraftContent||'').length)+'/120';
+ const go=document.getElementById('remSendBtn');if(go){go.style.setProperty('--rc',color);go.style.color=remColorText(color)}
+ const el=document.getElementById('remEditorLayer');
+ if(el)el.querySelectorAll('[data-act="remColor"]').forEach(b=>b.classList.toggle('on',String(b.dataset.color||'').toUpperCase()===color));
+ const hex=document.getElementById('remHexInput');if(hex)hex.value=S.remDraftColor;
+ const cp=document.getElementById('remColorPick');if(cp)cp.value=color;
+ const tip=document.getElementById('remHexTip');
+ if(tip){const ok=REM_HEX_RE.test(S.remDraftColor);tip.textContent=ok?'预览颜色':'格式 #RRGGBB';tip.style.color=ok?color:'#ff7a7a'}
+ const quick=document.getElementById('remQuickWrap');
+ if(quick)quick.querySelectorAll('[data-act="remQuick"]').forEach(b=>b.classList.toggle('on',(b.dataset.val||'')===(S.remDraftContent||'')));
+}
+function renderReminderEditor(){
+ const el=remEditorLayerEl(),t=S.remTarget;
+ if(!t){el.classList.remove('on');el.innerHTML='';return}
+ const me=S.user||{},color=remNormColor(S.remDraftColor),content=S.remDraftContent||'';
+ const valid=REM_HEX_RE.test(S.remDraftColor);
+ const quicks=['请规范发言','请注意文明用语','请勿刷屏','请遵守海东内网规则'];
+ const chips=quicks.map(q=>`<button class="remQuickBtn ${content===q?'on':''}" data-act="remQuick" data-val="${esc(q)}">${esc(q)}</button>`).join('');
+ const colors=REM_COLOR_PRESETS.map(([hx,lb])=>`<button class="remColorBtn ${color===hx?'on':''}" data-act="remColor" data-color="${hx}" style="--c:${hx}"><i style="background:${hx}"></i><span>${lb}</span></button>`).join('');
+ el.className='remEditorLayer on';
+ el.innerHTML=`<div class="remModalMask" data-act="remClose"></div>
+ <div class="remModal" role="dialog" aria-modal="true" style="--rc:${color}">
+  <div class="remModalHead"><div><b>☢ 发顶部提醒</b><small>发给 ${esc(t.username)} · 对方每次打开 App / 网站都会弹出，取消前一直有效</small></div><button class="remX" data-act="remClose" ${S.remSaving?'disabled':''}>✕</button></div>
+  <label class="remLab">提醒内容（默认「请规范发言」）</label>
+  <textarea id="remContentInput" data-role="remContent" maxlength="120" rows="2" class="remInput" placeholder="请规范发言">${esc(content)}</textarea>
+  <div class="remCount" id="remCount">${content.length}/120</div>
+  <div class="remQuick" id="remQuickWrap">${chips}</div>
+  <label class="remLab">字体颜色</label>
+  <div class="remColors">${colors}<label class="remPickWrap" title="自定义颜色"><input type="color" id="remColorPick" data-role="remColorPick" value="${color}"><span>自定义</span></label></div>
+  <div class="remHexRow"><span>色值</span><input id="remHexInput" data-role="remHex" maxlength="7" value="${esc(S.remDraftColor)}" class="remHex" autocomplete="off"><span id="remHexTip" style="color:${valid?color:'#ff7a7a'}">${valid?'预览颜色':'格式 #RRGGBB'}</span></div>
+  <label class="remLab">效果预览</label>
+  <div class="remPreview" id="remPrevBox" style="--rc:${color}">
+   <div class="remPrevTop" id="remPrevTop">☢ ${esc(remParts({admin_name:me.username,content}).head)}</div>
+   <div class="remPrevRule"></div>
+   <div class="remPrevBody"><i class="remPrevCursor"></i><div class="remPrevMain" id="remPrevMain" style="color:${color}">${esc(remParts({admin_name:me.username,content}).main)}</div><div class="remPrevUnit"><b>///</b><span>MSG</span></div></div>
+   <div class="remPrevRule"></div>
+   <div class="remPrevCap">HAIDONG INTRANET · ADMIN NOTICE</div>
+  </div>
+  <div class="remModalActs"><button class="remBtn ghost" data-act="remClose" ${S.remSaving?'disabled':''}>取消</button><button class="remBtn go" id="remSendBtn" data-act="remSend" style="--rc:${color};color:${remColorText(color)}" ${S.remSaving?'disabled':''}>${S.remSaving?'发送中…':'发送提醒'}</button></div>
+ </div>`;
+}
+async function submitReminder(){
+ const t=S.remTarget;if(!t||S.remSaving)return;
+ S.remSaving=true;
+ const btn=document.getElementById('remSendBtn');if(btn){btn.disabled=true;btn.textContent='发送中…'}
+ const nm=t.username;
+ try{
+  await api.addReminder(t.id,String(S.remDraftContent||'').trim()||'请规范发言',remNormColor(S.remDraftColor));
+  S.remSaving=false;closeReminderEditor();toast('已提醒 '+nm);
+  if(S.page==='admin'){
+   try{S.adminReminders=await api.listActiveReminders();S.adminRemErr='';refreshAdminRemListDom()}catch(e){}
+  }
+ }catch(e){
+  S.remSaving=false;
+  if(btn){btn.disabled=false;btn.textContent='发送提醒'}
+  toast((e&&e.message)||'发送提醒失败');
+ }
+}
+
 (async function boot(){
  render();
  try{const m=await api.me();
@@ -2143,6 +2644,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){
  render();
  pollFlag();
  setInterval(pollFlag,5000);
+ startReminderEngine();
  setInterval(async()=>{
   if(!S.user||myRank()===0)return;
   // 每 15 秒顺手查一下这台设备有没有被管理员封禁
